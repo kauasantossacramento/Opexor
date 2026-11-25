@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}{{ ln.titulo }} no atacado — {{ CFG.nome }}{% endblock %}
+{% block description %}{{ ln.meta_descricao|default:ln.resumo }}{% endblock %}
+{% block og_title %}{{ ln.titulo }} — {{ CFG.nome }}{% endblock %}
+{% block og_description %}{{ ln.meta_descricao|default:ln.resumo }}{% endblock %}
+{% block head %}{% url 'core:linhas' as u %}{% jsonld_trilha "Soluções" u ln.titulo "" %}{% jsonld_linha ln %}{% endblock %}
+{% block content %}
+{% url 'core:linhas' as linhas_url %}
+{% include "partials/phero.html" with rotulo=ln.get_tipo_display titulo=ln.titulo sub=ln.resumo pai="Soluções" pai_url=linhas_url atual=ln.titulo %}
+<section class="sec">
+  <div class="wrap det">
+    <div>
+      {% if ln.imagem %}<figure class="det__img" data-reveal><img src="{{ ln.imagem.url }}" alt="{{ ln.titulo }}"></figure>{% endif %}
+      <div class="prosa prosa--grande" data-reveal>{{ ln.descricao|paragrafos }}</div>
+      {% if ln.lista_entregas %}
+      <h2 class="t3 mt" data-reveal>{% if ln.tipo == 'servico' %}O que está incluído{% else %}O que fornecemos{% endif %}</h2>
+      <ul class="checks checks--2" data-reveal>{% for i in ln.lista_entregas %}<li>{{ i }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if ln.lista_publico %}
+      <h2 class="t3 mt" data-reveal>Indicado para</h2>
+      <ul class="chips" data-reveal>{% for i in ln.lista_publico %}<li class="chip {% cycle 'chip--escuro' '' 'chip--turq' %}">{{ i }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if produtos and CFG.catalogo_ativo %}
+      <div class="sec__cab sec__cab--linha mt" data-reveal>
+        <h2 class="t3" style="margin:0">Itens do catálogo</h2>
+        <a href="{% url 'core:catalogo' %}?linha={{ ln.slug }}" class="btn btn--peq btn--contorno">Ver os {{ total_produtos }} itens {% icone "arrow" %}</a>
+      </div>
+      <div class="pgrade pgrade--3">{% for p in produtos|slice:":6" %}{% include "partials/pcard.html" %}{% endfor %}</div>
+      {% endif %}
+      {% if perguntas %}<h2 class="t3 mt">Perguntas frequentes</h2>{% include "partials/faq.html" %}{% endif %}
+    </div>
+    <aside class="det__lado">
+      <div class="caixa caixa--escura">
+        <span class="caixa__ico">{% icone ln.icone "ico ico--xl" %}</span>
+        <h3>Precisa de {{ ln.titulo|lower }}?</h3>
+        <p>Envie os itens e quantidades. Respondemos com preço, prazo e condições.</p>
+        <a href="{% url 'core:cotacao' %}?linha={{ ln.slug }}" class="btn btn--claro btn--bloco">Pedir cotação {% icone "arrow" %}</a>
+        {% if ln.cnae %}<p class="caixa__nota">Atividade registrada no CNPJ: CNAE {{ ln.cnae }}</p>{% endif %}
+      </div>
+      {% if outras %}
+      <div class="caixa">
+        <h3>Outras soluções</h3>
+        {% for o in outras %}<a href="{{ o.get_absolute_url }}" class="mini-link"><span>{% icone o.icone "ico ico--lg" %}</span><strong>{{ o.titulo }}</strong></a>{% endfor %}
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% include "partials/cta.html" %}
+{% endblock %}

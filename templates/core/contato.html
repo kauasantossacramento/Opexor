@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}Contato — {{ CFG.nome }} | {{ CFG.cidade }} – {{ CFG.uf }}{% endblock %}
+{% block description %}Fale com a Opexor: endereço em {{ CFG.cidade }} ({{ CFG.uf }}), canais de atendimento e formulário de contato.{% endblock %}
+{% block head %}{% jsonld_trilha "Contato" "" %}{% endblock %}
+{% block content %}
+{% include "partials/phero.html" with sec=S.contato_hero %}
+<section class="sec">
+  <div class="wrap dividido dividido--topo">
+    <div>
+      <span class="rotulo" data-reveal>Canais de atendimento</span>
+      <h2 class="t2" data-reveal>Como prefere <em>falar com a gente?</em></h2>
+      <ul class="clista" data-reveal>
+        {% if CFG.telefone %}<li><span class="clista__ico">{% icone "phone" %}</span><div><small>Telefone</small><a href="tel:{{ CFG.telefone_link }}">{{ CFG.telefone }}</a></div></li>{% endif %}
+        {% if CFG.whatsapp %}<li><span class="clista__ico">{% icone "whatsapp" %}</span><div><small>WhatsApp</small><a href="https://wa.me/{{ CFG.whatsapp }}" target="_blank" rel="noopener">Iniciar conversa</a></div></li>{% endif %}
+        {% if CFG.email %}<li><span class="clista__ico">{% icone "mail" %}</span><div><small>E-mail</small><a href="mailto:{{ CFG.email }}">{{ CFG.email }}</a></div></li>{% endif %}
+        <li><span class="clista__ico">{% icone "pin" %}</span><div><small>Endereço</small><span>{{ CFG.endereco }}</span></div></li>
+        {% if CFG.horario %}<li><span class="clista__ico">{% icone "clock" %}</span><div><small>Horário</small><span>{{ CFG.horario }}</span></div></li>{% endif %}
+      </ul>
+      <div class="atalhos-contato" data-reveal>
+        <a href="{% url 'core:cotacao' %}">{% icone "lista" %}<span><b>Cotação</b><small>Envie a lista de itens</small></span></a>
+        <a href="{% url 'core:publico' %}">{% icone "gavel" %}<span><b>Órgão público</b><small>Atas, certidões e pesquisa de preços</small></span></a>
+        <a href="{% url 'core:fornecedores' %}">{% icone "truck" %}<span><b>Fornecedor</b><small>Cadastre sua empresa</small></span></a>
+      </div>
+    </div>
+    <div class="cartao-form" data-reveal>
+      <h3>Envie uma mensagem</h3>
+      <form method="post" class="form" novalidate data-form>
+        {% csrf_token %}
+        <div class="hp-wrap" aria-hidden="true">{{ form.site_url }}</div>
+        <div class="form__grade">
+          {% include "partials/campo.html" with f=form.nome %}
+          {% include "partials/campo.html" with f=form.email %}
+          {% include "partials/campo.html" with f=form.telefone %}
+          {% include "partials/campo.html" with f=form.assunto %}
+          {% include "partials/campo.html" with f=form.mensagem largo=1 %}
+        </div>
+        <button class="btn btn--bloco" type="submit">Enviar mensagem {% icone "arrow" %}</button>
+      </form>
+    </div>
+  </div>
+  <div class="wrap">
+    {% if CFG.mapa_embed %}<iframe class="mapa" src="{{ CFG.mapa_embed }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa"></iframe>
+    {% else %}<iframe class="mapa" src="https://www.google.com/maps?q={{ CFG.endereco|urlencode }}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa: {{ CFG.endereco }}"></iframe>{% endif %}
+    {% avisos "contato" %}
+  </div>
+</section>
+{% endblock %}

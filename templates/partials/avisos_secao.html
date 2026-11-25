@@ -1,0 +1,21 @@
+{% load site_tags %}{% if avisos %}
+<div class="avisos">
+  {% for a in avisos %}
+  <article class="aviso aviso--{{ a.tipo }}{% if a.imagem %} aviso--img{% endif %}" data-reveal>
+    {% if a.imagem %}<div class="aviso__img"><img src="{{ a.imagem.url }}" alt="" loading="lazy"></div>{% endif %}
+    <div class="aviso__ico">{% include "partials/aviso_icone.html" %}</div>
+    <div>
+      <span class="aviso__tipo">{{ a.tipo_nome }}</span>
+      <h3>{{ a.titulo }}</h3>
+      {% if a.texto %}<div class="aviso__txt">{{ a.texto|paragrafos }}</div>{% endif %}
+      {% if a.licitacao %}<ul class="meta"><li>{% icone "calendar" %} {{ a.licitacao.inicio|date:"d/m H\hi" }}</li><li>{% icone "building" %} {{ a.licitacao.orgao }}</li></ul>{% endif %}
+      {% if a.demanda %}<ul class="meta"><li>{% icone "pin" %} {{ a.demanda.abrangencia }}</li><li>{% icone "briefcase" %} {{ a.demanda.get_tipo_display }}</li></ul>{% endif %}
+    </div>
+    <div class="aviso__acoes">
+      {% if a.link %}<a href="{{ a.link }}" class="btn btn--peq">{{ a.botao_texto|default:"Saiba mais" }} {% icone "arrow" %}</a>{% endif %}
+      {% if a.anexo %}<a href="{{ a.anexo.url }}" target="_blank" rel="noopener" class="btn btn--peq btn--contorno">{% icone "download" %} Anexo</a>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}

@@ -1,0 +1,13 @@
+{% load site_tags %}{% if CFG.catalogo_ativo %}
+<form method="post" action="{% url 'core:lista_adicionar' %}" class="add{% if grande %} add--grande{% endif %}" data-add>
+  {% csrf_token %}
+  <input type="hidden" name="produto" value="{{ p.pk }}">
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <div class="qtd" aria-label="Quantidade">
+    <button type="button" data-qtd="-1" aria-label="Diminuir">{% icone "minus" %}</button>
+    <input type="number" name="qtd" value="1" min="1" max="999999" inputmode="numeric" aria-label="Quantidade de {{ p.nome }}">
+    <button type="button" data-qtd="1" aria-label="Aumentar">{% icone "plus" %}</button>
+  </div>
+  <button type="submit" class="btn btn--peq add__btn{% if na_lista %} is-na-lista{% endif %}"><span class="add__txt">{% if na_lista %}Somar à lista{% else %}Adicionar{% endif %}</span>{% icone "lista" %}</button>
+</form>
+{% endif %}

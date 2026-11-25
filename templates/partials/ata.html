@@ -1,0 +1,8 @@
+{% load site_tags %}
+<a class="ata" href="{{ l.get_absolute_url }}#adesao" data-reveal style="--i:{{ forloop.counter0|default:0 }}">
+  <span class="ata__selo">{% icone "contrato" %} Ata vigente · aceita adesão</span>
+  <h3>{{ l.titulo }}</h3>
+  <p>{{ l.orgao }}{% if l.numero %} · {{ l.numero }}{% endif %}</p>
+  <div class="ata__vig"><span>Vigente até <b>{{ l.vigencia_ata|date:"d/m/Y" }}</b></span><span class="ata__barra" style="--p:{{ l.vigencia_pct }}%"></span></div>
+  <span class="ata__cta">Solicitar adesão {% icone "arrow" %}</span>
+</a>

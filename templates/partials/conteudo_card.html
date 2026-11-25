@@ -1,0 +1,9 @@
+{% load static site_tags %}
+<a class="ccard" href="{{ c.get_absolute_url }}" data-reveal style="--i:{{ forloop.counter0|default:0 }}">
+  <div class="ccard__img{% if not c.capa %} ccard__img--arte{% endif %}">{% if c.capa %}<img src="{{ c.capa.url }}" alt="" loading="lazy">{% else %}<img src="{% static 'img/simbolo-branco.svg' %}" alt="" width="64" height="64">{% endif %}</div>
+  <div class="ccard__corpo">
+    <span class="ccard__cat">{{ c.get_categoria_display }} · {{ c.minutos_leitura }} min</span>
+    <h3>{{ c.titulo }}</h3>
+    <p>{{ c.resumo|truncatechars:130 }}</p>
+  </div>
+</a>

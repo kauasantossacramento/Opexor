@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}{{ lic.titulo }} — {{ lic.orgao }} — {{ CFG.nome }}{% endblock %}
+{% block description %}{{ lic.get_modalidade_display }} {{ lic.numero }} · {{ lic.orgao }}: {{ lic.resumo }}{% endblock %}
+{% block og_title %}{{ lic.titulo }} — {{ lic.orgao }}{% endblock %}
+{% block og_description %}{{ lic.resumo }}{% endblock %}
+{% block head %}{% url 'core:publico' as u %}{% jsonld_trilha "Compras públicas" u lic.titulo "" %}{% endblock %}
+{% block content %}
+{% url 'core:publico' as pub_url %}
+{% include "partials/phero.html" with rotulo=lic.get_modalidade_display titulo=lic.titulo sub=lic.resumo pai="Compras públicas" pai_url=pub_url atual=lic.numero|default:lic.titulo %}
+<section class="sec">
+  <div class="wrap det">
+    <div>
+      <dl class="ficha" data-reveal>
+        <div><dt>Órgão</dt><dd>{{ lic.orgao }}</dd></div>
+        <div><dt>Modalidade</dt><dd>{{ lic.get_modalidade_display }}</dd></div>
+        {% if lic.numero %}<div><dt>Processo</dt><dd>{{ lic.numero }}</dd></div>{% endif %}
+        <div><dt>Sessão</dt><dd>{{ lic.inicio|date:"d/m/Y \à\s H\hi" }}</dd></div>
+        <div><dt>Local</dt><dd>{{ lic.portal|default:"" }}{% if lic.portal %} · {% endif %}{{ lic.cidade }}/{{ lic.uf }}</dd></div>
+        <div><dt>Situação</dt><dd><span class="chip chip--peq chip--turq">{{ lic.get_situacao_display }}</span></dd></div>
+        {% if lic.vigencia_ata %}<div><dt>Ata vigente até</dt><dd>{{ lic.vigencia_ata|date:"d/m/Y" }}</dd></div>{% endif %}
+      </dl>
+      {% if lic.objeto %}<h2 class="t3 mt">Objeto</h2><div class="prosa" data-reveal>{{ lic.objeto|paragrafos }}</div>{% endif %}
+      {% if lic.linhas.all %}<h2 class="t3 mt">Linhas envolvidas</h2><div class="mini-links" data-reveal>{% for o in lic.linhas.all %}<a href="{{ o.get_absolute_url }}" class="mini-link"><span>{% icone o.icone "ico ico--lg" %}</span><strong>{{ o.titulo }}</strong></a>{% endfor %}</div>{% endif %}
+
+      {% if lic.ata_aberta %}
+      <div class="cartao-form mt" id="adesao" data-reveal>
+        <span class="rotulo">Adesão à ata</span>
+        <h2 class="t3">Solicitar adesão (carona)</h2>
+        <p class="muted">Enviaremos a anuência do fornecedor e a documentação para o processo do seu órgão. A adesão também depende da autorização do órgão gerenciador.</p>
+        <form method="post" class="form" novalidate data-form>
+          {% csrf_token %}
+          <div class="hp-wrap" aria-hidden="true">{{ form.site_url }}</div>
+          <div class="form__grade">
+            {% include "partials/campo.html" with f=form.orgao %}
+            {% include "partials/campo.html" with f=form.cnpj %}
+            {% include "partials/campo.html" with f=form.cidade %}
+            {% include "partials/campo.html" with f=form.uf %}
+            {% include "partials/campo.html" with f=form.responsavel %}
+            {% include "partials/campo.html" with f=form.cargo %}
+            {% include "partials/campo.html" with f=form.email %}
+            {% include "partials/campo.html" with f=form.telefone %}
+            {% include "partials/campo.html" with f=form.itens largo=1 %}
+            {% include "partials/check.html" with f=form.aceite %}
+          </div>
+          <button type="submit" class="btn">Enviar pedido de adesão {% icone "arrow" %}</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+    <aside class="det__lado">
+      {% if lic.futura %}
+      <div class="caixa caixa--escura">
+        <h3>Sessão em</h3>
+        <div class="contagem contagem--peq" data-contagem="{{ lic.inicio|date:'c' }}"><div><b data-d>0</b><small>dias</small></div><div><b data-h>00</b><small>h</small></div><div><b data-m>00</b><small>min</small></div><div><b data-s>00</b><small>s</small></div></div>
+        <a href="{% url 'core:licitacao_ics' lic.slug %}" class="btn btn--claro btn--bloco">{% icone "calendar" %} Adicionar à agenda</a>
+      </div>
+      {% endif %}
+      {% if lic.link_edital %}<a href="{{ lic.link_edital }}" target="_blank" rel="noopener" class="caixa caixa--borda caixa--link">{% icone "externo" "ico ico--lg" %}<span><b>Edital e anexos</b><small>Abrir no portal do órgão</small></span></a>{% endif %}
+      <div class="caixa">
+        <h3>Precisa de proposta para o seu órgão?</h3>
+        <p>Fazemos pesquisa de preços e propostas para dispensa.</p>
+        <a href="{% url 'core:cotacao' %}?modalidade=pesquisa" class="btn btn--peq btn--contorno">Pedir pesquisa de preços {% icone "arrow" %}</a>
+      </div>
+      {% if outras %}<div class="caixa"><h3>Outras sessões</h3>{% for l in outras %}<a href="{{ l.get_absolute_url }}" class="mini-link"><span>{% icone "calendar" "ico ico--lg" %}</span><strong>{{ l.inicio|date:"d/m" }} · {{ l.titulo|truncatechars:42 }}</strong></a>{% endfor %}</div>{% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

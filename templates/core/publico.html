@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}Compras públicas: licitações, atas e certidões — {{ CFG.nome }}{% endblock %}
+{% block description %}Fornecimento para prefeituras e órgãos públicos: próximas sessões, atas de registro de preços abertas a adesão, certidões de habilitação e pesquisa de preços.{% endblock %}
+{% block head %}{% jsonld_trilha "Compras públicas" "" %}{% endblock %}
+{% block content %}
+{% include "partials/phero.html" with sec=S.pub_hero %}
+
+<section class="sec">
+  <div class="wrap">
+    <div class="pub-atalhos" data-reveal>
+      <a href="{% url 'core:cotacao' %}?modalidade=pesquisa"><span>{% icone "search" "ico ico--lg" %}</span><b>Pesquisa de preços</b><small>Orçamento formal para instruir processo</small></a>
+      <a href="#atas"><span>{% icone "contrato" "ico ico--lg" %}</span><b>Adesão a ata</b><small>{{ atas|length }} ata{{ atas|length|pluralize }} aberta{{ atas|length|pluralize }} a carona</small></a>
+      <a href="#certidoes"><span>{% icone "certidao" "ico ico--lg" %}</span><b>Certidões</b><small>Documentos de habilitação atualizados</small></a>
+      <a href="{% url 'core:cotacao' %}?modalidade=adesao"><span>{% icone "gavel" "ico ico--lg" %}</span><b>Dispensa</b><small>Proposta para compra direta</small></a>
+    </div>
+    {% avisos "publico" %}
+  </div>
+</section>
+
+<section class="sec sec--off" id="sessoes">
+  <div class="wrap">
+    <header class="sec__cab"><span class="rotulo" data-reveal>Agenda</span><h2 class="t2" data-reveal>Próximas <em>sessões públicas</em></h2></header>
+    {% if proximas %}
+    {% with l=proximas.0 %}
+    <div class="sessao-destaque" data-reveal>
+      <div>
+        <span class="chip chip--turq">{{ l.get_modalidade_display }}{% if l.numero %} · {{ l.numero }}{% endif %}</span>
+        <h3><a href="{{ l.get_absolute_url }}">{{ l.titulo }}</a></h3>
+        <ul class="meta meta--clara"><li>{% icone "building" %} {{ l.orgao }}</li><li>{% icone "calendar" %} {{ l.inicio|date:"d/m/Y \à\s H\hi" }}</li>{% if l.portal %}<li>{% icone "externo" %} {{ l.portal }}</li>{% endif %}</ul>
+      </div>
+      <div class="contagem" data-contagem="{{ l.inicio|date:'c' }}" aria-label="Tempo até a sessão">
+        <div><b data-d>0</b><small>dias</small></div><div><b data-h>00</b><small>horas</small></div><div><b data-m>00</b><small>min</small></div><div><b data-s>00</b><small>seg</small></div>
+      </div>
+    </div>
+    {% endwith %}
+    <div class="sessoes">{% for l in proximas %}{% if not forloop.first %}{% include "partials/sessao.html" %}{% endif %}{% endfor %}</div>
+    {% else %}
+    <div class="vazio" data-reveal>{% icone "calendar" "ico ico--lg" %}<p>Nenhuma sessão agendada no momento. Publicamos aqui as próximas disputas assim que forem confirmadas.</p></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="sec" id="atas">
+  <div class="wrap">
+    <header class="sec__cab sec__cab--linha">
+      <div><span class="rotulo" data-reveal>Registro de preços</span><h2 class="t2" data-reveal>Atas abertas a <em>adesão</em></h2>
+      <p class="lead" data-reveal>Órgãos não participantes podem solicitar adesão (carona), conforme a legislação e a anuência do órgão gerenciador.</p></div>
+    </header>
+    {% if atas %}<div class="atas">{% for l in atas %}{% include "partials/ata.html" %}{% endfor %}</div>
+    {% else %}<div class="vazio" data-reveal>{% icone "contrato" "ico ico--lg" %}<p>Nenhuma ata vigente com adesão disponível agora. Solicite uma <a href="{% url 'core:cotacao' %}?modalidade=pesquisa">pesquisa de preços</a>.</p></div>{% endif %}
+  </div>
+</section>
+
+<section class="sec sec--escura" id="certidoes">
+  <div class="wrap dividido dividido--topo">
+    <div>
+      {% with s=S.pub_habilitacao %}
+      <span class="rotulo rotulo--claro" data-reveal>{{ s.sobretitulo|default:"Habilitação" }}</span>
+      <h2 class="t2" data-reveal>{{ s.titulo|destacar:s.destaque|default:"Documentos de habilitação" }}</h2>
+      <div class="prosa prosa--clara" data-reveal>{{ s.texto|paragrafos }}</div>
+      {% endwith %}
+      <ul class="dados-emp" data-reveal>
+        <li><small>Razão social</small><b>{{ CFG.razao_social }}</b></li>
+        {% if CFG.cnpj %}<li><small>CNPJ</small><b>{{ CFG.cnpj }}</b></li>{% endif %}
+        {% if CFG.inscricao_estadual %}<li><small>Inscrição estadual</small><b>{{ CFG.inscricao_estadual }}</b></li>{% endif %}
+        {% if CFG.email_compras_publicas or CFG.email %}<li><small>E-mail para órgãos</small><b><a href="mailto:{{ CFG.email_compras_publicas|default:CFG.email }}">{{ CFG.email_compras_publicas|default:CFG.email }}</a></b></li>{% endif %}
+      </ul>
+    </div>
+    <div class="certidoes" data-reveal>
+      {% for d in certidoes %}
+      <a href="{{ d.url }}" target="_blank" rel="noopener" class="certidao">
+        <span class="certidao__ico">{% icone "certidao" %}</span>
+        <span class="certidao__nome"><b>{{ d.titulo }}</b><small>{% if d.validade %}Válida até {{ d.validade|date:"d/m/Y" }}{% else %}Documento institucional{% endif %}</small></span>
+        <span class="certidao__ok">{% icone "download" %}</span>
+      </a>
+      {% empty %}
+      <p class="prosa--clara">As certidões ficam disponíveis aqui assim que forem publicadas pelo painel. Também enviamos por e-mail mediante solicitação.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if historico %}
+<section class="sec">
+  <div class="wrap">
+    <header class="sec__cab"><span class="rotulo" data-reveal>Histórico</span><h2 class="t2" data-reveal>Processos <em>recentes</em></h2></header>
+    <div class="tabela-rolagem" data-reveal>
+      <table class="tabela">
+        <thead><tr><th>Data</th><th>Órgão</th><th>Objeto</th><th>Modalidade</th><th>Situação</th></tr></thead>
+        <tbody>{% for l in historico %}<tr><td>{{ l.inicio|date:"d/m/Y" }}</td><td>{{ l.orgao }}</td><td><a href="{{ l.get_absolute_url }}">{{ l.titulo }}</a></td><td>{{ l.get_modalidade_display }}</td><td><span class="chip chip--peq{% if l.situacao == 'homologada' %} chip--turq{% endif %}">{{ l.get_situacao_display }}</span></td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if perguntas %}
+<section class="sec sec--off"><div class="wrap dividido"><div><span class="rotulo">Órgãos públicos</span><h2 class="t2">Perguntas <em>frequentes</em></h2></div>{% include "partials/faq.html" with abrir=1 %}</div></section>
+{% endif %}
+{% include "partials/cta.html" %}
+{% endblock %}

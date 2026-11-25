@@ -1,0 +1,13 @@
+{% load static site_tags %}
+<article class="pcard" data-reveal style="--i:{{ forloop.counter0|default:0 }}">
+  <a href="{{ p.get_absolute_url }}" class="pcard__img{% if not p.imagem %} pcard__img--arte{% endif %}" tabindex="-1" aria-hidden="true">
+    {% if p.imagem %}<img src="{{ p.imagem.url }}" alt="" loading="lazy">{% else %}{% icone p.linha.icone "ico pcard__ico" %}{% endif %}
+  </a>
+  <div class="pcard__corpo">
+    <span class="pcard__linha">{{ p.linha.titulo }}</span>
+    <h3><a href="{{ p.get_absolute_url }}">{{ p.nome }}</a></h3>
+    <p>{{ p.resumo|truncatechars:90 }}</p>
+    <span class="pcard__meta">{% if p.marca %}{{ p.marca }} · {% endif %}vendido por {{ p.get_unidade_display }}</span>
+  </div>
+  {% include "partials/add.html" with na_lista=p.pk|na_lista:IDS_LISTA %}
+</article>

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}Política de privacidade — {{ CFG.nome }}{% endblock %}
+{% block content %}
+{% include "partials/phero.html" with sec=S.priv_hero %}
+<section class="sec"><div class="wrap artigo"><div class="artigo__corpo prosa">{{ S.priv_texto.texto|paragrafos }}</div>
+<p class="muted" style="margin-top:40px">{{ CFG.razao_social }}{% if CFG.cnpj %} · CNPJ {{ CFG.cnpj }}{% endif %} · {{ CFG.endereco }}</p></div></section>
+{% endblock %}

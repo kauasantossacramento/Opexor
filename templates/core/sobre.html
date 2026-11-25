@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}A Opexor — {{ CFG.slogan }}{% endblock %}
+{% block description %}Conheça a Opexor, atacadista de Vitória da Conquista (BA) que conecta compras, contratos, fornecedores e operações para empresas e órgãos públicos.{% endblock %}
+{% block head %}{% jsonld_trilha "A Opexor" "" %}{% endblock %}
+{% block content %}
+{% include "partials/phero.html" with sec=S.sobre_hero %}
+
+{% with s=S.sobre_historia %}{% if s.ativo %}
+<section class="sec">
+  <div class="wrap dividido dividido--topo">
+    <div>
+      <span class="rotulo" data-reveal>{{ s.sobretitulo }}</span>
+      <h2 class="t2" data-reveal>{{ s.titulo|destacar:s.destaque }}</h2>
+      <div class="prosa" data-reveal>{{ s.texto|paragrafos }}</div>
+      <a href="{% url 'core:linhas' %}" class="btn" data-reveal>Conhecer as soluções {% icone "arrow" %}</a>
+    </div>
+    {% with c=S.sobre_conceito %}
+    <figure class="conceito" data-reveal>
+      <img src="{% static 'img/simbolo.svg' %}" alt="" width="96" height="96" class="conceito__simbolo">
+      <figcaption class="conceito__rot">{{ c.sobretitulo|default:"Conceito da marca" }}</figcaption>
+      <blockquote class="citacao">{{ c.texto|default:CFG.slogan }}</blockquote>
+      {% if c.lista %}<ul class="conceito__eixos">{% for i in c.lista %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
+    </figure>
+    {% endwith %}
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+{% with s=S.sobre_valores %}{% if s.ativo %}
+<section class="sec sec--off">
+  <div class="wrap">
+    <header class="sec__cab"><span class="rotulo" data-reveal>{{ s.sobretitulo }}</span><h2 class="t2" data-reveal>{{ s.titulo|destacar:s.destaque }}</h2></header>
+    <div class="pares">{% for t, d in s.pares %}<article class="par" data-reveal style="--i:{{ forloop.counter0 }}"><span class="par__n">{{ forloop.counter|stringformat:"02d" }}</span><h3>{{ t }}</h3><p>{{ d }}</p></article>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+{% with s=S.sobre_dados %}{% if s.ativo %}
+<section class="sec">
+  <div class="wrap dividido">
+    <div>
+      <span class="rotulo" data-reveal>{{ s.sobretitulo }}</span>
+      <h2 class="t2" data-reveal>{{ s.titulo|destacar:s.destaque }}</h2>
+      <div class="prosa" data-reveal>{{ s.texto|paragrafos }}</div>
+      <ul class="clista" data-reveal>
+        <li><span class="clista__ico">{% icone "building" %}</span><div><small>Razão social</small><span>{{ CFG.razao_social }}</span></div></li>
+        {% if CFG.cnpj %}<li><span class="clista__ico">{% icone "file" %}</span><div><small>CNPJ</small><span>{{ CFG.cnpj }}</span></div></li>{% endif %}
+        <li><span class="clista__ico">{% icone "pin" %}</span><div><small>Sede</small><span>{{ CFG.endereco }}</span></div></li>
+      </ul>
+      {% if docs %}<ul class="checks" data-reveal>{% for d in docs %}<li><a href="{{ d.url }}" target="_blank" rel="noopener">{{ d.titulo }}</a></li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="moldura{% if not s.imagem %} moldura--arte{% endif %}" data-reveal>
+      {% if s.imagem %}<img src="{{ s.imagem.url }}" alt="" loading="lazy">{% else %}<div class="orbitas orbitas--moldura" aria-hidden="true"><i></i><i></i><i></i></div><img src="{% static 'img/simbolo-branco.svg' %}" alt="" width="120" height="120" class="moldura__simbolo">{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+{% if galeria %}
+<section class="sec sec--off">
+  <div class="wrap">
+    <header class="sec__cab"><span class="rotulo">Galeria</span><h2 class="t2">Estrutura e <em>operação</em></h2></header>
+    <div class="galeria">{% for g in galeria %}<button type="button" data-lightbox="{{ g.imagem.url }}" aria-label="{{ g.titulo|default:'Ampliar foto' }}"><img src="{{ g.imagem.url }}" alt="{{ g.titulo }}" loading="lazy"></button>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+<div class="wrap">{% avisos "sobre" %}</div>
+{% include "partials/cta.html" %}
+{% endblock %}

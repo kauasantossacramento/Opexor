@@ -1,0 +1,31 @@
+{% load site_tags %}
+<form method="post" enctype="multipart/form-data" class="form" novalidate data-form>
+  {% csrf_token %}
+  <div class="hp-wrap" aria-hidden="true">{{ form.site_url }}</div>
+  <div class="form__grade">
+    {% if not esconder_demanda %}{% include "partials/campo.html" with f=form.demanda largo=1 %}{% else %}<input type="hidden" name="demanda" value="{{ d.pk }}">{% endif %}
+    {% include "partials/campo.html" with f=form.razao_social %}
+    {% include "partials/campo.html" with f=form.cnpj %}
+    {% include "partials/opcoes.html" with f=form.tipo %}
+    {% include "partials/opcoes.html" with f=form.linhas multi=1 rot="Linhas que atende" %}
+    {% include "partials/campo.html" with f=form.marcas %}
+    {% include "partials/campo.html" with f=form.site %}
+    {% include "partials/campo.html" with f=form.cidade %}
+    {% include "partials/campo.html" with f=form.uf %}
+    {% include "partials/campo.html" with f=form.contato %}
+    {% include "partials/campo.html" with f=form.email %}
+    {% include "partials/campo.html" with f=form.telefone %}
+    <div class="campo campo--largo{% if form.catalogo.errors %} campo--erro{% endif %}">
+      <span class="campo__rot">Catálogo ou tabela de preços (PDF, planilha ou ZIP, até 10 MB)</span>
+      <label class="drop" data-drop>
+        <input type="file" name="catalogo" accept=".pdf,.xls,.xlsx,.ods,.csv,.doc,.docx,.zip">
+        {% icone "download" "ico ico--lg" %}
+        <span class="drop__txt"><b>Clique para anexar</b> ou arraste o arquivo aqui</span>
+      </label>
+      {% for e in form.catalogo.errors %}<small class="campo__erro">{{ e }}</small>{% endfor %}
+    </div>
+    {% include "partials/campo.html" with f=form.mensagem largo=1 %}
+    {% include "partials/check.html" with f=form.aceite %}
+  </div>
+  <button class="btn btn--bloco" type="submit">Enviar cadastro {% icone "arrow" %}</button>
+</form>

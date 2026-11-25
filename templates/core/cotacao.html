@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}Pedir cotação — atacado para empresas e órgãos públicos — {{ CFG.nome }}{% endblock %}
+{% block description %}Envie sua lista de itens e receba a cotação da Opexor: material de escritório, informática, móveis, máquinas e equipamentos. Também atendemos pesquisa de preços para licitações.{% endblock %}
+{% block head %}{% jsonld_trilha "Cotação" "" %}{% endblock %}
+{% block content %}
+{% include "partials/phero.html" with sec=S.cot_hero %}
+<section class="sec" id="lista">
+  <div class="wrap det">
+    <div class="cartao-form" data-reveal>
+      {% if enviada %}
+      <div class="sucesso">
+        <div class="sucesso__ico">{% icone "check" "ico ico--xl" %}</div>
+        <h2 class="t3">Pedido de cotação recebido!</h2>
+        <p class="lead">Obrigado, {{ enviada.nome }}. Seu protocolo é</p>
+        <p class="protocolo">{{ enviada.protocolo }}</p>
+        <p class="muted">Guarde este número: com ele e o seu e-mail você acompanha a cotação pelo site.</p>
+        <div class="btns btns--centro">
+          <a href="{% url 'core:acompanhar' %}?protocolo={{ enviada.protocolo|urlencode }}&email={{ enviada.email|urlencode }}" class="btn">Acompanhar cotação {% icone "arrow" %}</a>
+          {% if CFG.catalogo_ativo %}<a href="{% url 'core:catalogo' %}" class="btn btn--contorno">Voltar ao catálogo</a>{% endif %}
+        </div>
+      </div>
+      {% else %}
+      <form method="post" class="form wizard" novalidate data-form data-wizard>
+        {% csrf_token %}
+        <div class="hp-wrap" aria-hidden="true">{{ form.site_url }}</div>
+        <ol class="passos" aria-hidden="true"><li class="on"><b>1</b> Itens</li><li><b>2</b> Empresa ou órgão</li><li><b>3</b> Contato</li></ol>
+        {% if form.non_field_errors %}<div class="alerta">{% icone "alert" %}<span>{{ form.non_field_errors.0 }}</span></div>{% endif %}
+
+        <fieldset class="passo">
+          <legend>O que você precisa?</legend>
+          {% if itens %}
+          <div class="lista-cot">
+            <div class="lista-cot__cab"><span>Itens do catálogo</span><button type="submit" class="btn btn--link btn--peq" formaction="{% url 'core:lista_atualizar' %}" formnovalidate name="limpar" value="1">Limpar lista</button></div>
+            <ul>
+              {% for p, q in itens %}
+              <li>
+                <span class="lista-cot__ico">{% if p.imagem %}<img src="{{ p.imagem.url }}" alt="" width="44" height="44">{% else %}{% icone p.linha.icone %}{% endif %}</span>
+                <span class="lista-cot__nome"><a href="{{ p.get_absolute_url }}">{{ p.nome }}</a><small>{{ p.linha.titulo }}{% if p.marca %} · {{ p.marca }}{% endif %}</small></span>
+                <span class="qtd qtd--peq"><button type="button" data-qtd="-1" aria-label="Diminuir">{% icone "minus" %}</button><input type="number" name="qtd_{{ p.pk }}" value="{{ q }}" min="1" max="999999" inputmode="numeric" aria-label="Quantidade de {{ p.nome }}"><button type="button" data-qtd="1" aria-label="Aumentar">{% icone "plus" %}</button></span>
+                <span class="lista-cot__un">{{ p.get_unidade_display }}</span>
+                <button type="submit" class="lista-cot__x" formaction="{% url 'core:lista_atualizar' %}" formnovalidate name="remover" value="{{ p.pk }}" aria-label="Remover {{ p.nome }}">{% icone "trash" %}</button>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% elif CFG.catalogo_ativo %}
+          <div class="vazio vazio--peq">{% icone "lista" "ico ico--lg" %}<p>Sua lista está vazia. <a href="{% url 'core:catalogo' %}">Escolha itens no catálogo</a> ou descreva abaixo o que precisa.</p></div>
+          {% endif %}
+          <div class="form__grade">
+            {% include "partials/campo.html" with f=form.itens_livres largo=1 %}
+            {% include "partials/opcoes.html" with f=form.linhas multi=1 rot="Linhas de interesse (opcional)" %}
+          </div>
+        </fieldset>
+
+        <fieldset class="passo" hidden>
+          <legend>Sobre a empresa ou órgão</legend>
+          <div class="form__grade">
+            {% include "partials/campo.html" with f=form.organizacao %}
+            {% include "partials/campo.html" with f=form.cnpj %}
+            {% include "partials/opcoes.html" with f=form.tipo %}
+            {% include "partials/campo.html" with f=form.cidade %}
+            {% include "partials/campo.html" with f=form.uf %}
+            {% include "partials/opcoes.html" with f=form.modalidade %}
+            {% include "partials/opcoes.html" with f=form.prazo %}
+          </div>
+        </fieldset>
+
+        <fieldset class="passo" hidden>
+          <legend>Seus dados de contato</legend>
+          <div class="resumo" data-resumo aria-live="polite"></div>
+          <div class="form__grade">
+            {% include "partials/campo.html" with f=form.responsavel %}
+            {% include "partials/campo.html" with f=form.cargo %}
+            {% include "partials/campo.html" with f=form.email %}
+            {% include "partials/campo.html" with f=form.telefone %}
+            {% include "partials/campo.html" with f=form.mensagem largo=1 %}
+            {% include "partials/check.html" with f=form.aceite %}
+          </div>
+        </fieldset>
+
+        <div class="wizard__nav">
+          <button type="button" class="btn btn--link" data-voltar hidden>← Voltar</button>
+          <button type="button" class="btn" data-avancar>Continuar {% icone "arrow" %}</button>
+          <button type="submit" class="btn" data-enviar>Enviar pedido de cotação {% icone "arrow" %}</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+
+    <aside class="det__lado">
+      {% with s=S.cot_lado %}{% if s.ativo %}
+      <div class="caixa">
+        <span class="rotulo">{{ s.sobretitulo }}</span>
+        <h3>{{ s.titulo|destacar:s.destaque }}</h3>
+        <ol class="etapas-lado">{% for t, d in s.pares %}<li><b>{{ t }}</b><span>{{ d }}</span></li>{% endfor %}</ol>
+      </div>
+      {% endif %}{% endwith %}
+      <div class="caixa caixa--borda">
+        <h3>Já pediu uma cotação?</h3>
+        <p>Acompanhe a situação com o protocolo e o e-mail informado.</p>
+        <a href="{% url 'core:acompanhar' %}" class="btn btn--peq btn--contorno">Acompanhar cotação {% icone "arrow" %}</a>
+      </div>
+      <div class="caixa caixa--escura">
+        <h3>Prefere conversar?</h3>
+        <p>Atendimento {{ CFG.horario|lower }}.</p>
+        <ul class="checks checks--claro">
+          {% if CFG.telefone %}<li><a href="tel:{{ CFG.telefone_link }}">{{ CFG.telefone }}</a></li>{% endif %}
+          {% if CFG.whatsapp %}<li><a href="https://wa.me/{{ CFG.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a></li>{% endif %}
+          {% if CFG.email %}<li><a href="mailto:{{ CFG.email }}">{{ CFG.email }}</a></li>{% endif %}
+          <li><a href="{% url 'core:contato' %}">Formulário de contato</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+  <div class="wrap">{% avisos "cotacao" %}</div>
+</section>
+{% if perguntas %}
+<section class="sec sec--off"><div class="wrap dividido"><div><span class="rotulo">Dúvidas</span><h2 class="t2">Como funciona a <em>cotação</em></h2></div>{% include "partials/faq.html" with abrir=1 %}</div></section>
+{% endif %}
+{% endblock %}

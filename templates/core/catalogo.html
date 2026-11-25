@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}{% if q %}“{{ q }}” no catálogo{% else %}Catálogo de produtos no atacado{% endif %} — {{ CFG.nome }}{% endblock %}
+{% block description %}Catálogo Opexor: material de escritório, informática, suprimentos, móveis e equipamentos. Monte sua lista e peça cotação online.{% endblock %}
+{% block robots %}{% if q or pagina.number > 1 %}noindex, follow{% else %}index, follow, max-image-preview:large{% endif %}{% endblock %}
+{% block head %}{% jsonld_trilha "Catálogo" "" %}{% endblock %}
+{% block content %}
+{% include "partials/phero.html" with sec=S.cat_hero %}
+<section class="sec sec--catalogo">
+  <div class="wrap catalogo">
+    <aside class="catalogo__filtros" aria-label="Filtrar por linha">
+      <form class="busca busca--clara" action="" method="get" role="search">
+        <label for="busca-cat" class="sr">Buscar produtos</label>
+        {% icone "search" %}
+        <input id="busca-cat" type="search" name="q" value="{{ q }}" placeholder="Buscar: papel A4, toner, cadeira…">
+        {% if sel %}<input type="hidden" name="linha" value="{{ sel }}">{% endif %}
+        <button type="submit" class="btn btn--peq">Buscar</button>
+      </form>
+      <nav class="filtros">
+        <a href="?{% if q %}q={{ q|urlencode }}{% endif %}" class="{% if not sel %}on{% endif %}"><span>Todas as linhas</span></a>
+        {% for l in linhas %}<a href="?linha={{ l.slug }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if sel == l.slug %}on{% endif %}">{% icone l.icone %}<span>{{ l.titulo }}</span><small>{{ l.n_produtos }}</small></a>{% endfor %}
+      </nav>
+      <div class="caixa caixa--borda catalogo__dica">
+        <h3>Não achou o item?</h3>
+        <p>O catálogo mostra uma parte do que fornecemos. Descreva o item no pedido de cotação.</p>
+        <a href="{% url 'core:cotacao' %}" class="btn btn--peq btn--contorno">Descrever item {% icone "arrow" %}</a>
+      </div>
+    </aside>
+    <div class="catalogo__lista">
+      <div class="catalogo__topo">
+        <p><b>{{ total }}</b> produto{{ total|pluralize }}{% if q %} para “{{ q }}”{% endif %}{% if q or sel %} · <a href="{% url 'core:catalogo' %}">limpar filtros</a>{% endif %}</p>
+        <a href="{% url 'core:cotacao' %}#lista" class="btn btn--peq">{% icone "lista" %} Minha lista (<span data-lista-total-txt>{{ LISTA_TOTAL }}</span>)</a>
+      </div>
+      {% if pagina.object_list %}
+      <div class="pgrade pgrade--3">{% for p in pagina %}{% include "partials/pcard.html" %}{% endfor %}</div>
+      {% else %}
+      <div class="vazio">{% icone "search" "ico ico--lg" %}<p>Nenhum produto encontrado. Tente outro termo ou <a href="{% url 'core:cotacao' %}">descreva o item no pedido de cotação</a> — fornecemos muito além do catálogo.</p></div>
+      {% endif %}
+      {% if pagina.has_other_pages %}
+      <nav class="paginacao" aria-label="Paginação">
+        {% if pagina.has_previous %}<a class="chip" href="?p={{ pagina.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if sel %}&linha={{ sel }}{% endif %}">← Anteriores</a>{% endif %}
+        <span class="chip chip--escuro">{{ pagina.number }} / {{ pagina.paginator.num_pages }}</span>
+        {% if pagina.has_next %}<a class="chip" href="?p={{ pagina.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if sel %}&linha={{ sel }}{% endif %}">Próximos →</a>{% endif %}
+      </nav>
+      {% endif %}
+      {% avisos "catalogo" %}
+    </div>
+  </div>
+</section>
+{% endblock %}

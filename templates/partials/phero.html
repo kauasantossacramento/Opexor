@@ -1,0 +1,10 @@
+{% load site_tags %}
+<section class="phero">
+  <div class="phero__orbitas orbitas" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap phero__in">
+    <nav class="trilha" aria-label="Você está em"><a href="{% url 'core:home' %}">Início</a><span aria-hidden="true">/</span>{% if pai %}<a href="{{ pai_url }}">{{ pai }}</a><span aria-hidden="true">/</span>{% endif %}<span aria-current="page">{% if atual %}{{ atual }}{% else %}{{ sec.get_pagina_display }}{% endif %}</span></nav>
+    {% if rotulo %}<span class="rotulo rotulo--claro surge">{{ rotulo }}</span>{% elif sec.sobretitulo %}<span class="rotulo rotulo--claro surge">{{ sec.sobretitulo }}</span>{% endif %}
+    <h1 class="surge" style="--d:.1s">{% if titulo %}{{ titulo }}{% else %}{{ sec.titulo|destacar:sec.destaque }}{% endif %}</h1>
+    {% if sub %}<p class="phero__sub surge" style="--d:.2s">{{ sub }}</p>{% elif sec.subtitulo %}<p class="phero__sub surge" style="--d:.2s">{{ sec.subtitulo }}</p>{% endif %}
+  </div>
+</section>

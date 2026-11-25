@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}Página não encontrada — {{ CFG.nome }}{% endblock %}
+{% block robots %}noindex{% endblock %}
+{% block content %}
+<section class="e404"><div class="wrap">
+  <div class="e404__alvo" aria-hidden="true"><img src="{% static 'img/simbolo.svg' %}" alt="" width="120" height="120"></div>
+  <b>404</b>
+  <h1 class="t2">Esta página <em>saiu do fluxo.</em></h1>
+  <p class="lead">O endereço pode ter mudado. Que tal começar por aqui?</p>
+  <div class="btns btns--centro"><a class="btn" href="{% url 'core:home' %}">Página inicial</a>{% if CFG.catalogo_ativo %}<a class="btn btn--contorno" href="{% url 'core:catalogo' %}">Catálogo</a>{% endif %}<a class="btn btn--contorno" href="{% url 'core:cotacao' %}">Pedir cotação</a></div>
+</div></section>
+{% endblock %}

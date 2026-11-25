@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}{{ p.nome }}{% if p.marca %} {{ p.marca }}{% endif %} no atacado — {{ CFG.nome }}{% endblock %}
+{% block description %}{{ p.resumo }} Peça cotação para empresas e órgãos públicos.{% endblock %}
+{% block og_title %}{{ p.nome }} — {{ CFG.nome }}{% endblock %}
+{% block og_description %}{{ p.resumo }}{% endblock %}
+{% block og_image %}{% if p.imagem %}{{ BASE_URL }}{{ p.imagem.url }}{% else %}{{ BASE_URL }}{% static 'img/og-opexor.png' %}{% endif %}{% endblock %}
+{% block head %}{% url 'core:catalogo' as u %}{% jsonld_trilha "Catálogo" u p.nome "" %}{% jsonld_produto p %}{% endblock %}
+{% block content %}
+<section class="sec sec--produto">
+  <div class="wrap">
+    {% url 'core:catalogo' as cat_url %}
+    <nav class="trilha trilha--escura" aria-label="Você está em"><a href="{% url 'core:home' %}">Início</a><span aria-hidden="true">/</span><a href="{{ cat_url }}">Catálogo</a><span aria-hidden="true">/</span><a href="{{ cat_url }}?linha={{ p.linha.slug }}">{{ p.linha.titulo }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ p.nome }}</span></nav>
+    <div class="produto">
+      <div class="produto__img{% if not p.imagem %} produto__img--arte{% endif %}" data-reveal>
+        {% if p.imagem %}<img src="{{ p.imagem.url }}" alt="{{ p.nome }}">{% else %}{% icone p.linha.icone "ico produto__ico" %}{% endif %}
+      </div>
+      <div class="produto__info">
+        <a href="{{ p.linha.get_absolute_url }}" class="chip chip--peq">{% icone p.linha.icone %} {{ p.linha.titulo }}</a>
+        <h1 class="t2">{{ p.nome }}</h1>
+        <p class="lead">{{ p.resumo }}</p>
+        <dl class="produto__dados">
+          {% if p.marca %}<div><dt>Marca</dt><dd>{{ p.marca }}</dd></div>{% endif %}
+          {% if p.codigo %}<div><dt>Código</dt><dd>{{ p.codigo }}</dd></div>{% endif %}
+          <div><dt>Vendido por</dt><dd>{{ p.get_unidade_display }}</dd></div>
+          <div><dt>Preço</dt><dd>Sob cotação, conforme volume</dd></div>
+        </dl>
+        {% if CFG.catalogo_ativo %}
+        <div class="produto__add">{% include "partials/add.html" with grande=1 %}</div>
+        <p class="muted pequeno">Adicione à lista, continue navegando e envie tudo em um único pedido de cotação.</p>
+        {% else %}
+        <a href="{% url 'core:cotacao' %}?linha={{ p.linha.slug }}" class="btn btn--grande">Pedir cotação {% icone "arrow" %}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% if p.descricao or p.lista_especificacoes %}
+<section class="sec sec--off">
+  <div class="wrap {% if p.descricao and p.lista_especificacoes %}dividido dividido--topo{% else %}estreito{% endif %}">
+    {% if p.descricao %}<div><h2 class="t3">Descrição</h2><div class="prosa">{{ p.descricao|paragrafos }}</div></div>{% endif %}
+    {% if p.lista_especificacoes %}
+    <div><h2 class="t3">Especificações</h2>
+      <table class="tabela tabela--specs"><tbody>{% for k, v in p.lista_especificacoes %}<tr><th scope="row">{{ k }}</th><td>{{ v|default:"—" }}</td></tr>{% endfor %}</tbody></table>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% if relacionados %}
+<section class="sec">
+  <div class="wrap">
+    <header class="sec__cab sec__cab--linha"><div><span class="rotulo">Mesma linha</span><h2 class="t3" style="margin:0">Itens relacionados</h2></div><a href="{% url 'core:catalogo' %}?linha={{ p.linha.slug }}" class="btn btn--peq btn--contorno">Ver todos {% icone "arrow" %}</a></header>
+    <div class="pgrade">{% for p in relacionados %}{% include "partials/pcard.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}Conteúdos sobre gestão de compras, atacado e compras públicas — {{ CFG.nome }}{% endblock %}
+{% block description %}Artigos e notícias da Opexor sobre gestão de compras, suprimentos corporativos, compras públicas e tecnologia.{% endblock %}
+{% block head %}{% jsonld_trilha "Conteúdos" "" %}{% endblock %}
+{% block content %}
+{% include "partials/phero.html" with sec=S.ct_hero %}
+<section class="sec">
+  <div class="wrap">
+    <nav class="abas" aria-label="Categorias">
+      <a href="?" class="chip{% if not cat %} on{% endif %}">Todos</a>
+      {% for v, n in categorias %}<a href="?categoria={{ v }}" class="chip{% if cat == v %} on{% endif %}">{{ n }}</a>{% endfor %}
+    </nav>
+    {% if pagina.object_list %}
+    <div class="cgrade">{% for c in pagina %}{% include "partials/conteudo_card.html" %}{% endfor %}</div>
+    {% else %}<p class="muted">Nenhum conteúdo publicado nesta categoria ainda.</p>{% endif %}
+    {% if pagina.has_other_pages %}
+    <nav class="paginacao" aria-label="Paginação">
+      {% if pagina.has_previous %}<a class="chip" href="?p={{ pagina.previous_page_number }}{% if cat %}&categoria={{ cat }}{% endif %}">← Anteriores</a>{% endif %}
+      <span class="chip chip--escuro">{{ pagina.number }} / {{ pagina.paginator.num_pages }}</span>
+      {% if pagina.has_next %}<a class="chip" href="?p={{ pagina.next_page_number }}{% if cat %}&categoria={{ cat }}{% endif %}">Próximos →</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% avisos "conteudos" %}
+  </div>
+</section>
+{% include "partials/cta.html" %}
+{% endblock %}

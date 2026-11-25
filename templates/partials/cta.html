@@ -1,0 +1,17 @@
+{% load site_tags %}{% with s=S.cta_final %}{% if s.ativo %}
+<section class="sec sec--justa">
+  <div class="wrap">
+    <div class="cta" data-reveal>
+      <div class="cta__alvo" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="cta__txt">
+        <h2>{{ s.titulo|destacar:s.destaque }}</h2>
+        <p>{{ s.subtitulo }}</p>
+      </div>
+      <div class="btns">
+        <a href="{{ s.botao_link|default:'/cotacao/' }}" class="btn btn--claro btn--grande">{{ s.botao_texto|default:"Pedir cotação" }} {% icone "arrow" %}</a>
+        {% if CFG.whatsapp %}<a href="https://wa.me/{{ CFG.whatsapp }}" class="btn btn--contorno-claro btn--grande" target="_blank" rel="noopener">{% icone "whatsapp" %} WhatsApp</a>{% elif CFG.telefone %}<a href="tel:{{ CFG.telefone_link }}" class="btn btn--contorno-claro btn--grande">{% icone "phone" %} {{ CFG.telefone }}</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}{% endwith %}

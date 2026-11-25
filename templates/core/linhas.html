@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}Soluções em fornecimento atacadista para empresas e órgãos públicos — {{ CFG.nome }}{% endblock %}
+{% block description %}Material de escritório, informática, suprimentos, móveis, máquinas e equipamentos no atacado, além de consultoria em gestão de compras. Peça sua cotação.{% endblock %}
+{% block head %}{% jsonld_trilha "Soluções" "" %}{% endblock %}
+{% block content %}
+{% include "partials/phero.html" with sec=S.sol_hero %}
+<section class="sec">
+  <div class="wrap">
+    <div class="linhas">{% for s in linhas %}{% include "partials/lcard.html" %}{% endfor %}</div>
+    {% avisos "solucoes" %}
+  </div>
+</section>
+{% with s=S.sol_cnae %}{% if s.ativo %}
+<section class="sec sec--off">
+  <div class="wrap dividido">
+    <div>
+      <span class="rotulo" data-reveal>{{ s.sobretitulo }}</span>
+      <h2 class="t2" data-reveal>{{ s.titulo|destacar:s.destaque }}</h2>
+      <div class="prosa" data-reveal>{{ s.texto|paragrafos }}</div>
+    </div>
+    <ul class="cnaes" data-reveal>{% for codigo, nome in s.pares %}<li><code>{{ codigo }}</code><span>{{ nome }}</span></li>{% endfor %}</ul>
+  </div>
+</section>
+{% endif %}{% endwith %}
+{% if perguntas %}
+<section class="sec"><div class="wrap dividido"><div><span class="rotulo">Dúvidas</span><h2 class="t2">Perguntas <em>frequentes</em></h2></div>{% include "partials/faq.html" with abrir=1 %}</div></section>
+{% endif %}
+{% include "partials/cta.html" %}
+{% endblock %}

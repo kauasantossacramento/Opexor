@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}{{ c.titulo }} — {{ CFG.nome }}{% endblock %}
+{% block description %}{{ c.resumo }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ c.titulo }}{% endblock %}
+{% block og_description %}{{ c.resumo }}{% endblock %}
+{% block og_image %}{% if c.capa %}{{ BASE_URL }}{{ c.capa.url }}{% else %}{{ BASE_URL }}{% static 'img/og-opexor.png' %}{% endif %}{% endblock %}
+{% block head %}{% url 'core:conteudos' as u %}{% jsonld_trilha "Conteúdos" u c.titulo "" %}{% jsonld_artigo c %}{% endblock %}
+{% block content %}
+{% url 'core:conteudos' as ct_url %}
+{% include "partials/phero.html" with rotulo=c.get_categoria_display titulo=c.titulo sub=c.resumo pai="Conteúdos" pai_url=ct_url atual=c.titulo %}
+<article class="sec">
+  <div class="wrap artigo">
+    {% if c.capa %}<figure class="artigo__capa"><img src="{{ c.capa.url }}" alt=""></figure>{% else %}{% endif %}
+    <p class="meta"><span>{% icone "calendar" %} <time datetime="{{ c.data|date:'c' }}">{{ c.data|date:"d \d\e F \d\e Y"|lower }}</time></span> <span>{% icone "clock" %} {{ c.minutos_leitura }} min de leitura</span></p>
+    <div class="artigo__corpo">{{ c.corpo|paragrafos }}</div>
+    <hr class="fio">
+    <div class="btns"><a href="{% url 'core:cotacao' %}" class="btn">Pedir cotação {% icone "arrow" %}</a><a href="{% url 'core:conteudos' %}" class="btn btn--contorno">Mais conteúdos</a></div>
+  </div>
+</article>
+{% if outros %}
+<section class="sec sec--off"><div class="wrap"><header class="sec__cab"><span class="rotulo">Leia também</span></header><div class="cgrade">{% for c in outros %}{% include "partials/conteudo_card.html" %}{% endfor %}</div></div></section>
+{% endif %}
+{% endblock %}

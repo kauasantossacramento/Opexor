@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}{{ d.titulo }} — Fornecedores — {{ CFG.nome }}{% endblock %}
+{% block description %}{{ d.resumo }}{% endblock %}
+{% block head %}{% url 'core:fornecedores' as u %}{% jsonld_trilha "Fornecedores" u d.titulo "" %}{% endblock %}
+{% block content %}
+{% url 'core:fornecedores' as forn_url %}
+{% include "partials/phero.html" with rotulo=d.get_tipo_display titulo=d.titulo sub=d.resumo pai="Fornecedores" pai_url=forn_url atual=d.titulo %}
+<section class="sec">
+  <div class="wrap det">
+    <div>
+      <ul class="chips" data-reveal>
+        {% if d.linha %}<li class="chip chip--escuro">{% icone d.linha.icone %} {{ d.linha.titulo }}</li>{% endif %}
+        <li class="chip">{% icone "pin" %} {{ d.abrangencia }}</li>
+        {% if d.volume %}<li class="chip chip--turq">{% icone "caixa" %} {{ d.volume }}</li>{% endif %}
+        {% if d.prazo %}<li class="chip">{% icone "calendar" %} propostas até {{ d.prazo|date:"d/m/Y" }}</li>{% endif %}
+      </ul>
+      {% if d.descricao %}<div class="prosa prosa--grande mt" data-reveal>{{ d.descricao|paragrafos }}</div>{% endif %}
+      {% if d.lista_requisitos %}<h2 class="t3 mt">Requisitos</h2><ul class="checks" data-reveal>{% for r in d.lista_requisitos %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+      <div class="cartao-form mt" id="cadastro">
+        <h2 class="t3">Enviar proposta para esta demanda</h2>
+        {% include "partials/fornecedor_form.html" with esconder_demanda=1 %}
+      </div>
+    </div>
+    <aside class="det__lado">
+      {% if outras %}<div class="caixa"><h3>Outras demandas</h3>{% for x in outras %}<a href="{{ x.get_absolute_url }}" class="mini-link"><span>{% icone "search" "ico ico--lg" %}</span><strong>{{ x.titulo }}<small>{{ x.abrangencia }}</small></strong></a>{% endfor %}</div>{% endif %}
+      <div class="caixa caixa--escura"><h3>Cadastro geral</h3><p>Não é bem esta? Cadastre sua empresa para futuras demandas.</p><a href="{% url 'core:fornecedores' %}#cadastro" class="btn btn--claro btn--peq">Cadastro geral {% icone "arrow" %}</a></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

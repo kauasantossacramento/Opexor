@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}Acompanhar cotação — {{ CFG.nome }}{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block content %}
+{% url 'core:cotacao' as cot_url %}
+{% include "partials/phero.html" with rotulo="Cotação" titulo="Acompanhe a sua cotação" sub="Informe o protocolo recebido e o e-mail usado no pedido." pai="Cotação" pai_url=cot_url atual="Acompanhar" %}
+<section class="sec">
+  <div class="wrap estreito">
+    <form method="get" class="form cartao-form consulta" novalidate>
+      <div class="form__grade">
+        {% include "partials/campo.html" with f=form.protocolo %}
+        {% include "partials/campo.html" with f=form.email %}
+      </div>
+      <button type="submit" class="btn">Consultar {% icone "search" %}</button>
+    </form>
+
+    {% if resultado == "nao-encontrada" %}
+    <div class="alerta mt">{% icone "alert" %}<span>Não encontramos uma cotação com esse protocolo e e-mail. Confira os dados ou <a href="{% url 'core:contato' %}">fale conosco</a>.</span></div>
+    {% elif resultado %}
+    <article class="cartao-form mt status-cot">
+      <header class="status-cot__cab">
+        <div><small>Protocolo</small><h2>{{ resultado.protocolo }}</h2><p class="muted">{{ resultado.organizacao }} · enviada em {{ resultado.criado_em|date:"d/m/Y" }}</p></div>
+        <span class="chip {% if resultado.etapa < 0 %}chip--cinza{% else %}chip--turq{% endif %}">{{ resultado.get_status_display }}</span>
+      </header>
+      {% if resultado.etapa >= 0 %}
+      <ol class="linha-tempo">{% for e in etapas %}<li class="{% if forloop.counter0 < resultado.etapa %}feito{% elif forloop.counter0 == resultado.etapa %}on{% endif %}"><i></i><span>{{ e }}</span></li>{% endfor %}</ol>
+      {% endif %}
+      {% if resultado.resposta %}<div class="caixa caixa--borda mt"><h3>Mensagem da Opexor</h3><div class="prosa">{{ resultado.resposta|paragrafos }}</div></div>{% endif %}
+      <h3 class="t3 mt">Itens</h3>
+      <ul class="itens-resumo">
+        {% for i in resultado.itens.all %}<li><b>{{ i.quantidade }} {{ i.unidade|unidade }}</b> {{ i.descricao }}</li>{% endfor %}
+        {% if resultado.itens_livres %}<li class="itens-resumo__livre">{{ resultado.itens_livres|linebreaksbr }}</li>{% endif %}
+      </ul>
+      <p class="muted pequeno mt">Atualizado em {{ resultado.atualizado_em|date:"d/m/Y \à\s H\hi" }}.</p>
+    </article>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

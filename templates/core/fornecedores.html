@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}Seja fornecedor da Opexor — fabricantes, distribuidores e representantes{% endblock %}
+{% block description %}Fabricante, distribuidor ou representante: cadastre sua empresa e veja o que a Opexor está buscando para atender empresas e órgãos públicos.{% endblock %}
+{% block head %}{% jsonld_trilha "Fornecedores" "" %}{% endblock %}
+{% block content %}
+{% include "partials/phero.html" with sec=S.forn_hero %}
+
+{% with s=S.forn_beneficios %}{% if s.ativo %}
+<section class="sec">
+  <div class="wrap">
+    <header class="sec__cab"><span class="rotulo" data-reveal>{{ s.sobretitulo }}</span><h2 class="t2" data-reveal>{{ s.titulo|destacar:s.destaque }}</h2></header>
+    <div class="pares">{% for t, d in s.pares %}<article class="par" data-reveal style="--i:{{ forloop.counter0 }}"><span class="par__n">{{ forloop.counter|stringformat:"02d" }}</span><h3>{{ t }}</h3><p>{{ d }}</p></article>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+<section class="sec sec--off" id="demandas">
+  <div class="wrap">
+    <header class="sec__cab sec__cab--linha">
+      <div><span class="rotulo" data-reveal>Demandas abertas</span><h2 class="t2" data-reveal>O que estamos <em>buscando</em></h2></div>
+      <a href="#cadastro" class="btn" data-reveal>Cadastrar minha empresa {% icone "arrow" %}</a>
+    </header>
+    {% if demandas %}
+      {% if filtros|length > 1 %}
+      <div class="abas" role="group" aria-label="Filtrar por linha">
+        <button type="button" class="chip on" data-filtro-linha="" aria-pressed="true">Todas</button>
+        {% for l in filtros %}<button type="button" class="chip" data-filtro-linha="{{ l.slug }}" aria-pressed="false">{{ l.titulo }}</button>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="dgrade">{% for d in demandas %}{% include "partials/dcard.html" %}{% endfor %}</div>
+    {% else %}
+      <div class="vazio">{% icone "search" "ico ico--lg" %}<p>Nenhuma demanda aberta no momento. Faça o cadastro geral — avisamos quando surgir algo da sua linha.</p></div>
+    {% endif %}
+    {% avisos "fornecedores" %}
+  </div>
+</section>
+
+{% with s=S.forn_form %}
+<section class="sec" id="cadastro">
+  <div class="wrap det">
+    <div class="cartao-form" data-reveal>
+      <h2 class="t3">{{ s.titulo|destacar:s.destaque|default:"Cadastro de fornecedor" }}</h2>
+      {% if s.texto %}<p class="muted">{{ s.texto }}</p>{% endif %}
+      {% include "partials/fornecedor_form.html" %}
+    </div>
+    <aside class="det__lado">
+      <div class="caixa">
+        <span class="rotulo">{{ s.sobretitulo|default:"Como avaliamos" }}</span>
+        <ol class="etapas-lado">{% for t, d in s.pares %}<li><b>{{ t }}</b><span>{{ d }}</span></li>{% endfor %}</ol>
+      </div>
+      {% if docs %}<div class="caixa caixa--borda"><h3>Documentos</h3><ul class="checks">{% for d in docs %}<li><a href="{{ d.url }}" target="_blank" rel="noopener">{{ d.titulo }}</a></li>{% endfor %}</ul></div>{% endif %}
+    </aside>
+  </div>
+</section>
+{% endwith %}
+
+{% if perguntas %}
+<section class="sec sec--off"><div class="wrap dividido"><div><span class="rotulo">Fornecedores</span><h2 class="t2">Perguntas <em>frequentes</em></h2></div>{% include "partials/faq.html" with abrir=1 %}</div></section>
+{% endif %}
+{% endblock %}

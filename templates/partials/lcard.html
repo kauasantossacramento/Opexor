@@ -1,0 +1,8 @@
+{% load site_tags %}
+<a class="lcard{% if s.tipo == 'servico' %} lcard--servico{% endif %}" href="{{ s.get_absolute_url }}" data-reveal style="--i:{{ forloop.counter0 }}">
+  <span class="lcard__ico">{% icone s.icone "ico ico--lg" %}</span>
+  <span class="lcard__n" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+  <h3>{{ s.titulo }}</h3>
+  <p>{{ s.resumo }}</p>
+  <span class="lcard__pe">{% if s.tipo == 'servico' %}Serviço{% elif s.n_produtos %}{{ s.n_produtos }} produto{{ s.n_produtos|pluralize }} no catálogo{% else %}Sob cotação{% endif %}<span class="lcard__seta">{% icone "arrow" %}</span></span>
+</a>

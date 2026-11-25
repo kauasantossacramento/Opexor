@@ -1,0 +1,7 @@
+<div class="campo campo--largo{% if f.errors %} campo--erro{% endif %}">
+  <span class="campo__rot">{{ rot|default:f.label|capfirst }}{% if f.field.required %} <b aria-hidden="true">*</b>{% endif %}</span>
+  <div class="opcoes" role="group" aria-label="{{ rot|default:f.label }}">
+    {% for o in f %}<label><input type="{% if multi %}checkbox{% else %}radio{% endif %}" name="{{ f.html_name }}" value="{{ o.data.value }}"{% if o.data.selected %} checked{% endif %}{% if f.field.required and not multi %} required{% endif %}><span class="op{% if multi %} op--quadrado{% endif %}">{{ o.choice_label }}</span></label>{% endfor %}
+  </div>
+  {% for e in f.errors %}<small class="campo__erro">{{ e }}</small>{% endfor %}
+</div>

@@ -1,0 +1,7 @@
+{% load site_tags %}
+<a class="dcard" href="{{ d.get_absolute_url }}" data-linha="{{ d.linha.slug|default:'' }}" data-reveal style="--i:{{ forloop.counter0|default:0 }}">
+  <div class="dcard__topo"><span class="chip chip--peq">{{ d.get_tipo_display }}</span>{% if d.prazo %}<small>até {{ d.prazo|date:"d/m" }}</small>{% endif %}</div>
+  <h3>{{ d.titulo }}</h3>
+  <p>{{ d.resumo|truncatechars:120 }}</p>
+  <ul class="meta">{% if d.linha %}<li>{% icone d.linha.icone %} {{ d.linha.titulo }}</li>{% endif %}<li>{% icone "pin" %} {{ d.abrangencia }}</li>{% if d.volume %}<li>{% icone "caixa" %} {{ d.volume }}</li>{% endif %}</ul>
+</a>

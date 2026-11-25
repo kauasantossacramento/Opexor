@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}Canal de ética — {{ CFG.nome }}{% endblock %}
+{% block description %}Relate irregularidades relacionadas à Opexor de forma identificada ou anônima e acompanhe pelo protocolo.{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block content %}
+{% include "partials/phero.html" with sec=S.etica_hero %}
+<section class="sec">
+  <div class="wrap det">
+    <div class="cartao-form" data-reveal>
+      {% if protocolo %}
+      <div class="sucesso">
+        <div class="sucesso__ico">{% icone "shield" "ico ico--xl" %}</div>
+        <h2 class="t3">Relato recebido</h2>
+        <p>Guarde o número do protocolo para acompanhar o andamento:</p>
+        <span class="protocolo">{{ protocolo }}</span>
+        <p class="muted">Ele não será exibido novamente.</p>
+      </div>
+      {% else %}
+      <h2 class="t3">Fazer um relato</h2>
+      <form method="post" class="form" novalidate data-form>
+        {% csrf_token %}
+        <div class="hp-wrap" aria-hidden="true">{{ form.site_url }}</div>
+        <div class="form__grade">
+          {% include "partials/campo.html" with f=form.categoria largo=1 %}
+          {% include "partials/campo.html" with f=form.relato largo=1 %}
+          {% include "partials/check.html" with f=form.anonima %}
+          <div class="campo--largo form__grade" data-identificacao>
+            {% include "partials/campo.html" with f=form.nome %}
+            {% include "partials/campo.html" with f=form.contato %}
+          </div>
+        </div>
+        <button class="btn btn--bloco" type="submit">Enviar relato {% icone "arrow" %}</button>
+      </form>
+      {% endif %}
+    </div>
+    <aside class="det__lado">
+      {% with s=S.etica_info %}{% if s.ativo %}
+      <div class="caixa">
+        <span class="rotulo">{{ s.sobretitulo }}</span>
+        <h3>{{ s.titulo|destacar:s.destaque }}</h3>
+        <div class="prosa">{{ s.texto|paragrafos }}</div>
+        <ul class="checks">{% for i in s.lista %}<li>{{ i }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}{% endwith %}
+      <div class="caixa caixa--borda">
+        <h3>Consultar protocolo</h3>
+        <form method="get" class="form">
+          <div class="campo">{{ consulta.protocolo }}</div>
+          <button class="btn btn--peq" type="submit" >Consultar {% icone "search" %}</button>
+        </form>
+        {% if resultado == "nao-encontrado" %}<p class="campo__erro" style="margin-top:14px">Protocolo não encontrado.</p>
+        {% elif resultado %}
+        <div style="margin-top:18px"><span class="chip chip--turq">{{ resultado.get_status_display }}</span>
+          {% if resultado.resposta %}<div class="prosa" >{{ resultado.resposta|paragrafos }}</div>{% endif %}</div>
+        {% endif %}
+      </div>
+      {% if docs %}<div class="caixa"><h3>Documentos</h3><ul class="checks">{% for d in docs %}<li><a href="{{ d.url }}" target="_blank" rel="noopener">{{ d.titulo }}</a></li>{% endfor %}</ul></div>{% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

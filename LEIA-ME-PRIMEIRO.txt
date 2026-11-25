@@ -1,0 +1,30 @@
+OPEXOR — SITE EM DJANGO
+=======================
+
+1) Instale o Python 3.11 ou mais novo.
+2) No terminal, dentro desta pasta:
+
+   python -m venv .venv
+   .venv\Scripts\activate          (Windows)
+   source .venv/bin/activate       (Mac/Linux)
+   pip install -r requirements.txt
+   python manage.py migrate
+   python manage.py popular_site
+   python manage.py createsuperuser
+   python manage.py runserver
+
+3) Abra http://localhost:8000          → site
+       http://localhost:8000/painel/   → painel administrativo
+
+As licitações (marcadas como "EXEMPLO"), demandas, avisos e conteúdos carregados são
+EXEMPLOS para você ver como funciona. Edite ou apague pelo painel
+(ou rode: popular_site --sem-exemplos num banco novo).
+
+ANTES DE PUBLICAR:
+- Painel → Configurações: preencha telefone, WhatsApp e e-mails da empresa.
+  (O e-mail e o telefone do comprovante do CNPJ são da contabilidade, por isso não foram usados.)
+- Revise o catálogo inicial (itens genéricos, sem marcas) e coloque fotos reais dos produtos.
+- Envie as certidões em Documentos (categoria "Habilitação / certidões") com a validade.
+- Confira CNPJ, razão social, inscrição estadual e endereço.
+- Fontes: o manual pede Franie e Gotham (pagas). O site usa Outfit e Montserrat (livres).
+  Com licença das originais, veja o README.md.

@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+
+{% block content %}
+{# ------------------------------------------------------------------ HERÓI #}
+{% with h=S.home_hero %}
+<section class="hero">
+  <div class="hero__orbitas orbitas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap hero__in">
+    <div class="hero__texto">
+      {% if h.sobretitulo %}<span class="rotulo rotulo--claro surge" style="--d:.05s">{{ h.sobretitulo }}</span>{% endif %}
+      <h1 class="hero__titulo surge" style="--d:.15s">{{ h.titulo|destacar:h.destaque }}</h1>
+      <div class="hero__txt surge" style="--d:.3s">{{ h.texto|paragrafos }}</div>
+      {% if CFG.catalogo_ativo %}
+      <form class="busca surge" style="--d:.42s" action="{% url 'core:catalogo' %}" method="get" role="search">
+        <label for="busca-hero" class="sr">Buscar no catálogo</label>
+        {% icone "search" %}
+        <input id="busca-hero" type="search" name="q" placeholder="O que a sua empresa precisa comprar?" autocomplete="off">
+        <button type="submit" class="btn btn--peq">Buscar</button>
+      </form>
+      {% endif %}
+      <div class="hero__ctas btns surge" style="--d:.52s">
+        {% if h.botao_texto %}<a href="{{ h.botao_link }}" class="btn btn--grande btn--turq">{{ h.botao_texto }} {% icone "arrow" %}</a>{% endif %}
+        {% if MOSTRAR_PUBLICO_MENU %}<a href="{% url 'core:publico' %}" class="btn btn--grande btn--contorno-claro">Sou órgão público</a>{% endif %}
+      </div>
+      {% if h.lista %}<ul class="hero__selos surge" style="--d:.64s" aria-label="Destaques">{% for item in h.lista %}<li>{% icone "check" %} {{ item }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+
+    <div class="hero__visual surge" style="--d:.25s">
+      <div class="fluxo-painel" data-fluxo role="img" aria-label="Ilustração: um pedido de compra passando por cotação, contrato, fornecedor e entrega">
+        <div class="fluxo-painel__topo">
+          <div><small>Pedido</small><strong>COT-{% now "ym" %}-0427</strong></div>
+          <span class="fluxo-painel__status" data-fluxo-status>Em cotação</span>
+        </div>
+        <ol class="fluxo-trilha">
+          <li data-passo="Em cotação">{% icone "lista" %}<span>Cotação</span></li>
+          <li data-passo="Contrato assinado">{% icone "contrato" %}<span>Contrato</span></li>
+          <li data-passo="Fornecedor confirmado">{% icone "truck" %}<span>Fornecedor</span></li>
+          <li data-passo="Entregue">{% icone "check" %}<span>Entrega</span></li>
+        </ol>
+        <ul class="fluxo-itens">
+          <li><span class="fluxo-itens__ico">{% icone "papel" %}</span><span><b>Papel A4 75 g/m²</b><small>200 resmas</small></span><i></i></li>
+          <li><span class="fluxo-itens__ico">{% icone "computador" %}</span><span><b>Notebook corporativo</b><small>12 unidades</small></span><i></i></li>
+          <li><span class="fluxo-itens__ico">{% icone "cadeira" %}</span><span><b>Cadeira giratória com braços</b><small>30 unidades</small></span><i></i></li>
+        </ul>
+        <div class="fluxo-painel__pe"><span class="fluxo-painel__barra"><i data-fluxo-barra></i></span><small>Compras, contratos, fornecedores e operações em um único fluxo</small></div>
+      </div>
+      <div class="flutua flutua--1" aria-hidden="true"><span class="flutua__ico">{% icone "gavel" %}</span><span><strong>Compras públicas</strong><small>Pregões, dispensas e atas</small></span></div>
+      {% if proximas and MOSTRAR_PUBLICO_HOME %}{% with l=proximas.0 %}<a href="{{ l.get_absolute_url }}" class="flutua flutua--2"><span class="flutua__ico">{% icone "calendar" %}</span><span><strong>{{ l.inicio|date:"d \d\e F"|lower }}</strong><small>Próxima sessão pública</small></span></a>{% endwith %}{% else %}<div class="flutua flutua--2" aria-hidden="true"><span class="flutua__ico">{% icone "caixa" %}</span><span><strong>Atacado B2B</strong><small>Do pedido avulso ao contrato</small></span></div>{% endif %}
+    </div>
+  </div>
+</section>
+{% endwith %}
+
+{# ------------------------------------------------------------------ TRÊS CAMINHOS #}
+{% with p=S.home_caminhos %}{% if p.ativo %}
+<section class="caminhos" aria-label="Como podemos ajudar">
+  <div class="wrap caminhos__grade">
+    {% for titulo, texto in p.pares %}
+    <a class="caminho" data-reveal style="--i:{{ forloop.counter0 }}" href="{% if forloop.counter == 1 %}{% url 'core:cotacao' %}{% elif forloop.counter == 2 %}{% url 'core:publico' %}{% else %}{% url 'core:fornecedores' %}{% endif %}">
+      <span class="caminho__ico">{% if forloop.counter == 1 %}{% icone "building" "ico ico--lg" %}{% elif forloop.counter == 2 %}{% icone "gavel" "ico ico--lg" %}{% else %}{% icone "truck" "ico ico--lg" %}{% endif %}</span>
+      <div><h2>{{ titulo }}</h2><p>{{ texto }}</p></div>
+      <span class="caminho__seta">{% icone "arrow" %}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+<div class="wrap">{% avisos "home" %}</div>
+
+{# ------------------------------------------------------------------ LINHAS DE FORNECIMENTO #}
+{% with s=S.home_linhas %}{% if s.ativo and linhas %}
+<section class="sec" id="linhas">
+  <div class="wrap">
+    <header class="sec__cab sec__cab--linha">
+      <div>
+        <span class="rotulo" data-reveal>{{ s.sobretitulo }}</span>
+        <h2 class="t2" data-reveal>{{ s.titulo|destacar:s.destaque }}</h2>
+        {% if s.subtitulo %}<p class="lead" data-reveal>{{ s.subtitulo }}</p>{% endif %}
+      </div>
+      <a href="{% url 'core:linhas' %}" class="btn btn--contorno" data-reveal>Todas as soluções {% icone "arrow" %}</a>
+    </header>
+    <div class="linhas">{% for s in linhas %}{% include "partials/lcard.html" %}{% endfor %}</div>
+    {% avisos "home-linhas" %}
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+{# ------------------------------------------------------------------ FLUXO (COMO FUNCIONA) #}
+{% with s=S.home_fluxo %}{% if s.ativo %}
+<section class="sec sec--off" id="como-funciona">
+  <div class="wrap">
+    <header class="sec__cab sec__cab--centro">
+      <span class="rotulo" data-reveal>{{ s.sobretitulo }}</span>
+      <h2 class="t2" data-reveal>{{ s.titulo|destacar:s.destaque }}</h2>
+      {% if s.subtitulo %}<p class="lead" data-reveal>{{ s.subtitulo }}</p>{% endif %}
+    </header>
+    <ol class="fluxo">
+      {% for titulo, texto in s.pares %}
+      <li class="fluxo__passo" data-reveal style="--i:{{ forloop.counter0 }}">
+        <span class="fluxo__no" aria-hidden="true"><b>{{ forloop.counter|stringformat:"02d" }}</b></span>
+        <h3>{{ titulo }}</h3>
+        <p>{{ texto }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if s.botao_texto %}<div class="centro" data-reveal><a href="{{ s.botao_link }}" class="btn">{{ s.botao_texto }} {% icone "arrow" %}</a></div>{% endif %}
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+{# ------------------------------------------------------------------ CATÁLOGO EM DESTAQUE #}
+{% with s=S.home_catalogo %}{% if s.ativo and CFG.catalogo_ativo and destaques %}
+<section class="sec" id="catalogo">
+  <div class="wrap">
+    <header class="sec__cab sec__cab--linha">
+      <div>
+        <span class="rotulo" data-reveal>{{ s.sobretitulo }}</span>
+        <h2 class="t2" data-reveal>{{ s.titulo|destacar:s.destaque }}</h2>
+        {% if s.subtitulo %}<p class="lead" data-reveal>{{ s.subtitulo }}</p>{% endif %}
+      </div>
+      <a href="{% url 'core:catalogo' %}" class="btn btn--contorno" data-reveal>Ver catálogo completo {% icone "arrow" %}</a>
+    </header>
+    <div class="pgrade">{% for p in destaques %}{% include "partials/pcard.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+{# ------------------------------------------------------------------ COMPRAS PÚBLICAS #}
+{% with s=S.home_publico %}{% if s.ativo and MOSTRAR_PUBLICO_HOME %}
+<section class="sec sec--escura" id="compras-publicas">
+  <div class="wrap publico-home">
+    <div class="publico-home__txt">
+      <span class="rotulo rotulo--claro" data-reveal>{{ s.sobretitulo }}</span>
+      <h2 class="t2" data-reveal>{{ s.titulo|destacar:s.destaque }}</h2>
+      <div class="prosa prosa--clara" data-reveal>{{ s.texto|paragrafos }}</div>
+      <div class="btns" data-reveal>
+        <a href="{% url 'core:publico' %}" class="btn btn--turq">{{ s.botao_texto|default:"Compras públicas" }} {% icone "arrow" %}</a>
+        <a href="{% url 'core:cotacao' %}?modalidade=pesquisa" class="btn btn--contorno-claro">Pesquisa de preços</a>
+      </div>
+    </div>
+    <div class="publico-home__lista">
+      {% if proximas %}<h3 class="mini-tit">Próximas sessões</h3>{% for l in proximas %}{% include "partials/sessao.html" %}{% endfor %}{% endif %}
+      {% if atas %}<h3 class="mini-tit">Atas abertas a adesão</h3><div class="atas atas--compacta">{% for l in atas %}{% include "partials/ata.html" %}{% endfor %}</div>{% endif %}
+      {% if not proximas and not atas %}
+      <div class="vazio vazio--escuro" data-reveal>{% icone "gavel" "ico ico--lg" %}<p>Nenhuma sessão agendada no momento. Órgãos públicos podem solicitar <a href="{% url 'core:cotacao' %}?modalidade=pesquisa">pesquisa de preços</a> a qualquer hora.</p></div>
+      {% endif %}
+      {% avisos "home-publico" %}
+    </div>
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+{# ------------------------------------------------------------------ DIFERENCIAIS #}
+{% with s=S.home_valores %}{% if s.ativo %}
+<section class="sec">
+  <div class="wrap valores">
+    <div class="valores__cab">
+      <span class="rotulo" data-reveal>{{ s.sobretitulo }}</span>
+      <h2 class="t2" data-reveal>{{ s.titulo|destacar:s.destaque }}</h2>
+      {% if s.texto %}<div class="prosa" data-reveal>{{ s.texto|paragrafos }}</div>{% endif %}
+    </div>
+    <ul class="valores__lista">
+      {% for t, d in s.pares %}<li data-reveal style="--i:{{ forloop.counter0 }}"><span class="anel" aria-hidden="true"></span><div><h3>{{ t }}</h3><p>{{ d }}</p></div></li>{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+{# ------------------------------------------------------------------ FORNECEDORES #}
+{% with s=S.home_fornecedores %}{% if s.ativo %}
+<section class="sec sec--justa">
+  <div class="wrap">
+    <div class="faixa-forn" data-reveal>
+      <div class="faixa-forn__txt">
+        <span class="rotulo">{{ s.sobretitulo }}</span>
+        <h2 class="t2">{{ s.titulo|destacar:s.destaque }}</h2>
+        <div class="prosa">{{ s.texto|paragrafos }}</div>
+        <a href="{% url 'core:fornecedores' %}#cadastro" class="btn">{{ s.botao_texto|default:"Quero ser fornecedor" }} {% icone "arrow" %}</a>
+      </div>
+      <div class="faixa-forn__lista">
+        {% if demandas %}
+        <span class="mini-tit"><span class="pulso"></span> Estamos buscando</span>
+        {% for d in demandas %}<a href="{{ d.get_absolute_url }}" class="dmini"><span><strong>{{ d.titulo }}</strong><small>{{ d.abrangencia }}{% if d.volume %} · {{ d.volume }}{% endif %}</small></span>{% icone "arrow" %}</a>{% endfor %}
+        {% else %}
+        <p class="muted">Nenhuma demanda aberta agora. Cadastre sua empresa e avisaremos quando surgir.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+{# ------------------------------------------------------------------ FAQ #}
+{% with s=S.home_faq %}{% if s.ativo and perguntas %}
+<section class="sec sec--off" id="faq">
+  <div class="wrap dividido">
+    <div>
+      <span class="rotulo" data-reveal>{{ s.sobretitulo }}</span>
+      <h2 class="t2" data-reveal>{{ s.titulo|destacar:s.destaque }}</h2>
+      <p class="lead" data-reveal>Não encontrou sua dúvida? <a href="{% url 'core:contato' %}">Fale com a nossa equipe</a>.</p>
+    </div>
+    {% include "partials/faq.html" with abrir=1 %}
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+{# ------------------------------------------------------------------ CONTEÚDOS #}
+{% if conteudos %}
+<section class="sec">
+  <div class="wrap">
+    <header class="sec__cab sec__cab--linha">
+      <div><span class="rotulo" data-reveal>Conteúdos</span><h2 class="t2" data-reveal>Compras mais <em>inteligentes</em></h2></div>
+      <a href="{% url 'core:conteudos' %}" class="btn btn--contorno" data-reveal>Todos os conteúdos {% icone "arrow" %}</a>
+    </header>
+    <div class="cgrade">{% for c in conteudos %}{% include "partials/conteudo_card.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% endblock %}

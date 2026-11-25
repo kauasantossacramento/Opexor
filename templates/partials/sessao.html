@@ -1,0 +1,10 @@
+{% load site_tags %}
+<a class="sessao" href="{{ l.get_absolute_url }}" data-reveal style="--i:{{ forloop.counter0|default:0 }}">
+  <div class="sessao__data"><b>{{ l.inicio|date:"d" }}</b><span>{{ l.inicio|date:"M"|lower }}</span><small>{{ l.inicio|date:"H\hi" }}</small></div>
+  <div class="sessao__corpo">
+    <span class="chip chip--peq chip--turq">{{ l.get_modalidade_display }}{% if l.numero %} · {{ l.numero }}{% endif %}</span>
+    <h3>{{ l.titulo }}</h3>
+    <ul class="meta"><li>{% icone "building" %} {{ l.orgao }}</li><li>{% icone "pin" %} {{ l.cidade }}/{{ l.uf }}</li></ul>
+  </div>
+  <span class="sessao__seta">{% icone "arrow" %}</span>
+</a>

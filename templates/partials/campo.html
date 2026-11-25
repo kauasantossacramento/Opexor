@@ -1,0 +1,6 @@
+<div class="campo{% if f.errors %} campo--erro{% endif %}{% if largo %} campo--largo{% endif %}">
+  <label for="{{ f.id_for_label }}">{{ f.label|capfirst }}{% if f.field.required %} <b aria-hidden="true">*</b>{% endif %}</label>
+  {{ f }}
+  {% if f.help_text and ajuda %}<small class="muted">{{ f.help_text }}</small>{% endif %}
+  {% for e in f.errors %}<small class="campo__erro">{{ e }}</small>{% endfor %}
+</div>

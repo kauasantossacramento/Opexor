@@ -1,0 +1,11 @@
+{% load site_tags %}{% if perguntas %}
+<div class="faq">
+  {% for p in perguntas %}
+  <details data-reveal{% if forloop.first and abrir %} open{% endif %}>
+    <summary><span>{{ p.pergunta }}</span><i aria-hidden="true"></i></summary>
+    <div>{{ p.resposta|paragrafos }}</div>
+  </details>
+  {% endfor %}
+</div>
+{% jsonld_faq perguntas %}
+{% endif %}

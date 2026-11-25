@@ -1,0 +1,1 @@
+{% load site_tags %}{% if a.tipo == 'licitacao' %}{% icone "gavel" %}{% elif a.tipo == 'produto' %}{% icone "caixa" %}{% elif a.tipo == 'demanda' %}{% icone "search" %}{% elif a.tipo == 'urgente' %}{% icone "alert" %}{% elif a.tipo == 'novidade' %}{% icone "star" %}{% else %}{% icone "info" %}{% endif %}
