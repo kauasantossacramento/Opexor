@@ -1,0 +1,22 @@
+{% load site_tags %}
+<form method="post" enctype="multipart/form-data" class="card card--form form" data-form novalidate data-reveal>
+  {% csrf_token %}{{ form.site_url }}
+  <h3 class="card__t">{% if v %}Candidatar-se a esta vaga{% else %}Banco de talentos{% endif %}</h3>
+  <div class="form__grid">
+    {% if v %}<input type="hidden" name="vaga" value="{{ v.pk }}">{% else %}{% include "partials/form_field.html" with field=form.vaga classe="field--full" %}{% endif %}
+    {% include "partials/form_field.html" with field=form.nome %}
+    {% include "partials/form_field.html" with field=form.email %}
+    {% include "partials/form_field.html" with field=form.telefone %}
+    {% include "partials/form_field.html" with field=form.cidade %}
+    {% include "partials/form_field.html" with field=form.linkedin classe="field--full" %}
+    {% include "partials/form_field.html" with field=form.mensagem classe="field--full" %}
+  </div>
+  <label class="drop{% if form.curriculo.errors %} drop--err{% endif %}" data-drop>
+    {{ form.curriculo }}
+    <span class="drop__ico">{% icone "upload" %}</span>
+    <span class="drop__txt"><b>Anexar currículo</b><br>PDF ou Word · até 5 MB</span>
+  </label>
+  {% for e in form.curriculo.errors %}<small class="field__error">{{ e }}</small>{% endfor %}
+  {% include "partials/check_field.html" with field=form.aceite %}
+  <button type="submit" class="btn btn--block">Enviar candidatura {% icone "arrow" %}</button>
+</form>

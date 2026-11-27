@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block title %}Cotação online — envie sua lista e acompanhe pelo protocolo | {{ CFG.nome }}{% endblock %}
+{% block description %}Solicite cotação de informática, papelaria, mobiliário, livros e equipamentos para sua empresa ou órgão público. Receba um protocolo e acompanhe cada etapa online.{% endblock %}
+
+{% block content %}
+{% breadcrumbs "Cotação online" "" as trilha %}
+{% include "partials/page_hero.html" with s=S.cotacao_hero %}
+
+<section class="sec sec--form">
+  <div class="container">
+    {% avisos "cotacao" %}
+    {% if S.cotacao_passos.lista %}
+    <ol class="passos" data-reveal>
+      {% for item in S.cotacao_passos.lista %}{% with p=item|dividir %}
+      <li><span>{{ forloop.counter }}</span><div><strong>{{ p.0 }}</strong><small>{{ p.1 }}</small></div></li>
+      {% endwith %}{% endfor %}
+    </ol>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="cot" data-form data-cotacao novalidate>
+      {% csrf_token %}
+      {{ form.site_url }}
+      {% if form.non_field_errors or itens.non_form_errors %}
+      <div class="alert">{% icone "alert" %}<div>{{ form.non_field_errors }}{{ itens.non_form_errors }}</div></div>
+      {% endif %}
+
+      <div class="cot__main">
+        <fieldset class="card cot__bloco">
+          <legend class="cot__legend"><span>1</span> Itens da cotação</legend>
+          <p class="cot__hint">Adicione os itens com a especificação mais completa possível. Se preferir, anexe sua planilha ou termo de referência no passo 3.</p>
+          {{ itens.management_form }}
+          <div class="itens" data-itens>
+            <div class="itens__hd" aria-hidden="true"><span>Item / especificação</span><span>Qtd.</span><span>Unid.</span><span></span></div>
+            {% for f in itens %}
+            <div class="item{% if f.errors %} item--err{% endif %}" data-item>
+              {{ f.id }}{{ f.solucao }}
+              <div class="item__desc">{{ f.descricao }}{% for e in f.descricao.errors %}<small class="field__error">{{ e }}</small>{% endfor %}</div>
+              <div class="item__qtd">
+                <button type="button" class="item__step" data-step="-1" aria-label="Diminuir">{% icone "minus" %}</button>
+                {{ f.quantidade }}
+                <button type="button" class="item__step" data-step="1" aria-label="Aumentar">{% icone "plus" %}</button>
+              </div>
+              <div class="item__un">{{ f.unidade }}</div>
+              <div class="item__del">{{ f.DELETE }}<button type="button" class="icon-btn icon-btn--sm" data-item-del aria-label="Remover item">{% icone "trash" %}</button></div>
+            </div>
+            {% endfor %}
+          </div>
+          <template data-item-tpl>
+            {% with f=itens.empty_form %}
+            <div class="item" data-item>
+              {{ f.id }}{{ f.solucao }}
+              <div class="item__desc">{{ f.descricao }}</div>
+              <div class="item__qtd">
+                <button type="button" class="item__step" data-step="-1" aria-label="Diminuir">{% icone "minus" %}</button>
+                {{ f.quantidade }}
+                <button type="button" class="item__step" data-step="1" aria-label="Aumentar">{% icone "plus" %}</button>
+              </div>
+              <div class="item__un">{{ f.unidade }}</div>
+              <div class="item__del">{{ f.DELETE }}<button type="button" class="icon-btn icon-btn--sm" data-item-del aria-label="Remover item">{% icone "trash" %}</button></div>
+            </div>
+            {% endwith %}
+          </template>
+          <div class="itens__ft">
+            <button type="button" class="btn btn--ghost btn--sm" data-item-add>{% icone "plus" %} Adicionar item</button>
+            <div class="itens__sug">
+              <span>Atalhos:</span>
+              {% for s in solucoes|slice:":7" %}<a href="{{ s.get_absolute_url }}" class="chip chip--sm">{% icone s.icone %}{{ s.titulo }}</a>{% endfor %}
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="card cot__bloco">
+          <legend class="cot__legend"><span>2</span> Quem está cotando</legend>
+          <div class="seg-radio" role="radiogroup" aria-label="Tipo de cliente">
+            {% for r in form.tipo_cliente %}<label class="seg-radio__o">{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}
+          </div>
+          <div class="form__grid">
+            {% include "partials/form_field.html" with field=form.cnpj %}
+            {% include "partials/form_field.html" with field=form.organizacao %}
+            {% include "partials/form_field.html" with field=form.nome %}
+            {% include "partials/form_field.html" with field=form.email %}
+            {% include "partials/form_field.html" with field=form.telefone %}
+            <div class="form__duo">
+              {% include "partials/form_field.html" with field=form.cidade %}
+              {% include "partials/form_field.html" with field=form.uf label="UF" %}
+            </div>
+          </div>
+          <p class="cnpj-status" data-cnpj-status hidden></p>
+        </fieldset>
+
+        <fieldset class="card cot__bloco">
+          <legend class="cot__legend"><span>3</span> Detalhes e anexos</legend>
+          <div class="form__grid">
+            {% include "partials/form_field.html" with field=form.prazo_desejado %}
+            {% include "partials/form_field.html" with field=form.processo %}
+            {% include "partials/form_field.html" with field=form.observacoes classe="field--full" %}
+          </div>
+          <label class="drop{% if form.anexo.errors %} drop--err{% endif %}" data-drop>
+            {{ form.anexo }}
+            <span class="drop__ico">{% icone "upload" %}</span>
+            <span class="drop__txt"><b>Anexar planilha, edital ou termo de referência</b><br>PDF, Excel, Word ou imagem · até 8 MB</span>
+          </label>
+          {% for e in form.anexo.errors %}<small class="field__error">{{ e }}</small>{% endfor %}
+        </fieldset>
+      </div>
+
+      <aside class="cot__side">
+        <div class="card card--sticky resumo">
+          <h3 class="card__t">Resumo</h3>
+          <dl class="resumo__dl">
+            <div><dt>Itens</dt><dd data-resumo-itens>0</dd></div>
+            <div><dt>Unidades</dt><dd data-resumo-qtd>0</dd></div>
+            <div><dt>Resposta</dt><dd>{{ CFG.prazo_resposta }}</dd></div>
+          </dl>
+          {% url 'core:privacidade' as url_priv %}
+          {% include "partials/check_field.html" with field=form.aceite label="Concordo com o uso dos meus dados para elaboração da proposta (LGPD)." link=url_priv %}
+          <button type="submit" class="btn btn--block btn--glow">Enviar cotação {% icone "arrow" %}</button>
+          <p class="resumo__note">{% icone "lock" %} Seus dados e anexos ficam restritos à nossa equipe.</p>
+          <a href="{% url 'core:cotacao_acompanhar' %}" class="resumo__track">Já enviou? Acompanhe pelo protocolo {% icone "arrow" %}</a>
+        </div>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}

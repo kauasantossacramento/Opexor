@@ -1,0 +1,14 @@
+{% load site_tags %}
+<article class="vcard" data-reveal data-area="{{ v.area }}">
+  <div class="vcard__head">
+    <span class="tag tag--soft">{{ v.get_regime_display }}</span>
+    {% if v.area %}<span class="vcard__area">{{ v.area }}</span>{% endif %}
+  </div>
+  <h3><a href="{{ v.get_absolute_url }}" class="stretched">{{ v.titulo }}</a></h3>
+  <p>{{ v.resumo|truncatechars:130 }}</p>
+  <ul class="meta">
+    <li>{% icone "pin" %} {{ v.local_exibicao }} · {{ v.get_modalidade_display }}</li>
+    <li>{% icone "users" %} {{ v.quantidade }} vaga{{ v.quantidade|pluralize }}</li>
+    {% if v.prazo %}<li>{% icone "calendar" %} até {{ v.prazo|date:"d/m/Y" }}</li>{% endif %}
+  </ul>
+</article>

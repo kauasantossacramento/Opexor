@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block title %}Soluções — informática, papelaria, mobiliário e mais | {{ CFG.nome }}{% endblock %}
+{% block description %}Linhas de fornecimento da Opexor: informática, suprimentos, escritório e papelaria, mobiliário, livros, máquinas e utilidades, além de representação comercial e consultoria em compras.{% endblock %}
+
+{% block content %}
+{% breadcrumbs "Soluções" "" as trilha %}
+{% include "partials/page_hero.html" with s=S.solucoes_hero %}
+
+<section class="sec">
+  <div class="container">
+    {% avisos "solucoes" %}
+    <div class="filtro" data-reveal>
+      <label class="filtro__busca">{% icone "search" %}<input type="search" placeholder="Buscar item ou linha (ex.: toner, cadeira, notebook)" data-busca-input aria-label="Buscar nas soluções"></label>
+      <span class="filtro__info" data-busca-info></span>
+    </div>
+    <div class="sgrid" data-busca-grid>
+      {% for s in produtos %}{% include "partials/solucao_card.html" %}{% endfor %}
+    </div>
+    <p class="vazio" data-busca-vazio hidden>Nenhuma linha encontrada. Tente outro termo — ou <a href="/cotacao/">descreva o item na cotação</a>, que nós procuramos para você.</p>
+  </div>
+</section>
+
+{% if servicos %}
+<section class="sec sec--navy">
+  <div class="sec__tex sec__tex--neg" aria-hidden="true"></div>
+  <div class="container">
+    <header class="sec__hd" data-reveal>
+      <span class="eyebrow eyebrow--light">{{ S.solucoes_servicos.sobretitulo|default:"Serviços" }}</span>
+      <h2 class="sec__t">{{ S.solucoes_servicos.titulo|default:"Serviços"|destacar:S.solucoes_servicos.destaque }}</h2>
+    </header>
+    <div class="svcs">
+      {% for s in servicos %}
+      <a href="{{ s.get_absolute_url }}" class="svc" data-reveal>
+        <span class="svc__ico">{% icone s.icone %}</span>
+        <h3>{{ s.titulo }}</h3>
+        <p>{{ s.resumo }}</p>
+        <span class="svc__more">Saiba mais {% icone "arrow" %}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if segmentos %}
+<section class="sec sec--tight">
+  <div class="container">
+    <header class="sec__hd sec__hd--center" data-reveal><span class="eyebrow">Quem atendemos</span><h2 class="sec__t">Soluções para cada <em>tipo de comprador</em></h2></header>
+    <div class="segs">{% for g in segmentos %}<div class="seg" data-reveal><span class="seg__ico">{% icone g.icone %}</span><h3>{{ g.titulo }}</h3><p>{{ g.resumo }}</p></div>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if catalogos %}
+<section class="sec sec--tight">
+  <div class="container">
+    <h2 class="sec__t sec__t--sm">Catálogos e apresentações</h2>
+    <div class="docs">{% for d in catalogos %}<a class="doc" href="{{ d.url|default:'#' }}" target="_blank" rel="noopener">{% icone "file" %}<span>{{ d.titulo }}</span>{% icone "download" %}</a>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% endblock %}

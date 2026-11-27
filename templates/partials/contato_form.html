@@ -1,0 +1,16 @@
+{% load site_tags %}
+<form method="post" class="form" data-form novalidate>
+  {% csrf_token %}
+  {{ form.site_url }}
+  <div class="form__grid">
+    {% include "partials/form_field.html" with field=form.nome %}
+    {% include "partials/form_field.html" with field=form.email %}
+    {% include "partials/form_field.html" with field=form.telefone %}
+    {% include "partials/form_field.html" with field=form.empresa %}
+    {% include "partials/form_field.html" with field=form.assunto classe="field--full" %}
+    {% include "partials/form_field.html" with field=form.mensagem classe="field--full" %}
+  </div>
+  {% url 'core:privacidade' as url_priv %}
+  {% include "partials/check_field.html" with field=form.aceite label="Concordo com o uso dos meus dados para retorno deste contato (LGPD)." link=url_priv %}
+  <button type="submit" class="btn btn--block">Enviar mensagem {% icone "arrow" %}</button>
+</form>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block title %}Conteúdos — compras públicas, gestão e novidades | {{ CFG.nome }}{% endblock %}
+{% block description %}Notícias da Opexor e guias práticos sobre compras públicas, gestão de suprimentos e eficiência operacional.{% endblock %}
+
+{% block content %}
+{% breadcrumbs "Conteúdos" "" as trilha %}
+{% include "partials/page_hero.html" with s=S.noticias_hero %}
+<section class="sec">
+  <div class="container">
+    {% avisos "noticias" %}
+    <nav class="tabs tabs--links" aria-label="Categorias">
+      <a href="?" class="tabs__b{% if not cat %} on{% endif %}">Todos</a>
+      {% for k, nome in categorias %}<a href="?categoria={{ k }}" class="tabs__b{% if cat == k %} on{% endif %}">{{ nome }}</a>{% endfor %}
+    </nav>
+    <div class="ngrid">
+      {% for n in pagina %}{% include "partials/noticia_card.html" %}{% empty %}<p class="vazio">Nenhum conteúdo publicado nesta categoria ainda.</p>{% endfor %}
+    </div>
+    {% if pagina.has_other_pages %}
+    <nav class="pag" aria-label="Paginação">
+      {% if pagina.has_previous %}<a href="?p={{ pagina.previous_page_number }}{% if cat %}&categoria={{ cat }}{% endif %}">← Anteriores</a>{% endif %}
+      <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+      {% if pagina.has_next %}<a href="?p={{ pagina.next_page_number }}{% if cat %}&categoria={{ cat }}{% endif %}">Próximos →</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

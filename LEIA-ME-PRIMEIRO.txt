@@ -1,0 +1,25 @@
+OPEXOR — SITE EM DJANGO
+=======================
+
+O pacote .zip já vem com o banco de dados (db.sqlite3) e as imagens (media/) prontos.
+
+1) Instale o Python 3.11 ou mais novo.
+2) No terminal, dentro desta pasta:
+
+   python -m venv .venv
+   .venv\Scripts\activate          (Windows)
+   source .venv/bin/activate       (Mac/Linux)
+   pip install -r requirements.txt
+   python manage.py runserver
+
+3) Abra http://localhost:8000          → site
+       http://localhost:8000/painel/   → painel administrativo
+
+   Usuário: admin
+   Senha:   Opexor@2026     ← TROQUE ANTES DE PUBLICAR (Painel → Usuários)
+
+Vagas, avisos (faixa, modal, cartão) e as 3 notícias são EXEMPLOS. Edite ou apague pelo painel.
+CONFIRA no painel (Configurações do site): telefone, e-mail e WhatsApp — veja STATUS-DO-PROJETO.md.
+Instruções de publicação: README.md
+
+Feito com ♡ por KS Tec

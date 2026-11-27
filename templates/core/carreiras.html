@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block title %}Carreiras — vagas na Opexor | {{ CFG.nome }}{% endblock %}
+{% block description %}Vagas abertas e banco de talentos da Opexor em Vitória da Conquista/BA. Envie seu currículo.{% endblock %}
+
+{% block content %}
+{% breadcrumbs "Carreiras" "" as trilha %}
+{% include "partials/page_hero.html" with s=S.carreiras_hero %}
+
+<section class="sec">
+  <div class="container">
+    {% avisos "carreiras" %}
+    <header class="sec__hd sec__hd--split" data-reveal>
+      <div><span class="eyebrow">Vagas abertas</span><h2 class="sec__t">{{ vagas|length }} oportunidade{{ vagas|length|pluralize }} <em>agora</em></h2></div>
+      {% if areas|length > 1 %}
+      <div class="tabs" role="tablist">
+        <button type="button" class="tabs__b on" data-filtro-area="">Todas</button>
+        {% for a in areas %}<button type="button" class="tabs__b" data-filtro-area="{{ a }}">{{ a }}</button>{% endfor %}
+      </div>
+      {% endif %}
+    </header>
+    <div class="vgrid">
+      {% for v in vagas %}{% include "partials/vaga_card.html" %}{% empty %}
+      <p class="vazio">No momento não há vagas abertas. Cadastre seu currículo no banco de talentos abaixo.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--off" id="candidatura">
+  <div class="sec__tex" aria-hidden="true"></div>
+  <div class="container form-split">
+    <div class="form-split__aside" data-reveal>
+      <span class="eyebrow">{{ S.carreiras_cultura.sobretitulo|default:"Cultura" }}</span>
+      <h2 class="sec__t">{{ S.carreiras_cultura.titulo|default:"Como trabalhamos"|destacar:S.carreiras_cultura.destaque }}</h2>
+      <ul class="ticks ticks--lg">{% for i in S.carreiras_cultura.lista %}<li>{% icone "check" %}{{ i }}</li>{% endfor %}</ul>
+    </div>
+    {% include "core/_candidatura_form.html" %}
+  </div>
+</section>
+{% endblock %}

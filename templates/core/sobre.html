@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}Sobre a Opexor — fornecimento integrado e gestão de compras{% endblock %}
+{% block description %}Conheça a Opexor, empresa de Vitória da Conquista/BA que conecta compras, contratos, fornecedores e operações em um único fluxo de gestão.{% endblock %}
+
+{% block content %}
+{% breadcrumbs "Sobre" "" as trilha %}
+{% include "partials/page_hero.html" with s=S.sobre_hero %}
+{% avisos "sobre" %}
+
+{% if S.sobre_quem.ativo %}
+<section class="sec">
+  <div class="container split split--top">
+    <div class="split__txt" data-reveal>
+      <span class="eyebrow">{{ S.sobre_quem.sobretitulo }}</span>
+      <h2 class="sec__t">{{ S.sobre_quem.titulo|destacar:S.sobre_quem.destaque }}</h2>
+      <div class="prose">{{ S.sobre_quem.texto|paragrafos }}</div>
+    </div>
+    <div class="brandcard" data-reveal>
+      {% if S.sobre_quem.imagem %}<img src="{{ S.sobre_quem.imagem.url }}" alt="" class="brandcard__img" loading="lazy">{% endif %}
+      <div class="brandcard__sym">
+        {% include "partials/rings.html" with classe="brandcard__rings" %}
+        <img src="{% static 'img/simbolo.svg' %}" alt="Símbolo Opexor" width="120" height="120">
+      </div>
+      <p class="brandcard__lead">O símbolo une um <b>alvo</b> e uma <b>seta de entrada</b>: tudo o que chega à Opexor segue um único fluxo até o resultado.</p>
+      {% if S.sobre_quem.lista %}<ul class="brandcard__tags">{% for i in S.sobre_quem.lista %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if S.sobre_proposito.ativo %}
+<section class="sec sec--off">
+  <div class="sec__tex" aria-hidden="true"></div>
+  <div class="container">
+    <header class="sec__hd sec__hd--center" data-reveal>
+      <span class="eyebrow">{{ S.sobre_proposito.sobretitulo }}</span>
+      <h2 class="sec__t">{{ S.sobre_proposito.titulo|destacar:S.sobre_proposito.destaque }}</h2>
+    </header>
+    <div class="mvv">
+      {% for item in S.sobre_proposito.lista %}{% with p=item|dividir %}
+      <div class="mvv__card" data-reveal>
+        <span class="mvv__n">0{{ forloop.counter }}</span>
+        <h3>{{ p.0 }}</h3>
+        <p>{{ p.1 }}</p>
+      </div>
+      {% endwith %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if etapas %}
+<section class="sec">
+  <div class="container">
+    <header class="sec__hd sec__hd--center" data-reveal>
+      <span class="eyebrow">O fluxo Opexor</span>
+      <h2 class="sec__t">Compras <em>→</em> Contratos <em>→</em> Fornecedores <em>→</em> Operações</h2>
+    </header>
+    <ol class="rail" data-rail>
+      <li class="rail__line" aria-hidden="true"><span data-rail-fill></span></li>
+      {% for e in etapas %}
+      <li class="rail__step" data-rail-step>
+        <span class="rail__node"><span class="rail__num">0{{ forloop.counter }}</span>{% icone e.icone %}</span>
+        <h3>{{ e.titulo }}</h3><p>{{ e.resumo }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{% if numeros %}
+<section class="nums" aria-label="Números da Opexor">
+  <div class="container nums__grid">
+    {% for n in numeros %}<div class="num" data-reveal><strong>{{ n.prefixo }}<span data-count="{{ n.valor }}">{{ n.valor }}</span>{{ n.sufixo }}</strong><span>{{ n.rotulo }}</span></div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if S.sobre_dados.ativo %}
+<section class="sec">
+  <div class="container">
+    <div class="ficha" data-reveal>
+      <div class="ficha__hd">
+        <span class="eyebrow">{{ S.sobre_dados.sobretitulo }}</span>
+        <h2 class="sec__t">{{ S.sobre_dados.titulo|destacar:S.sobre_dados.destaque }}</h2>
+        {% if S.sobre_dados.texto %}<p>{{ S.sobre_dados.texto }}</p>{% endif %}
+      </div>
+      <dl class="ficha__dl">
+        <div><dt>Razão social</dt><dd>{{ CFG.razao_social }}</dd></div>
+        <div><dt>CNPJ</dt><dd>{{ CFG.cnpj }} <button type="button" class="icon-btn icon-btn--sm" data-copiar="{{ CFG.cnpj }}" aria-label="Copiar CNPJ">{% icone "copy" %}</button></dd></div>
+        <div><dt>Nome fantasia</dt><dd>{{ CFG.nome }}</dd></div>
+        <div><dt>Sede</dt><dd>{{ CFG.endereco }}</dd></div>
+      </dl>
+      {% if S.sobre_dados.lista %}
+      <details class="ficha__cnae">
+        <summary>Atividades econômicas (CNAE) <span>{{ S.sobre_dados.lista|length }}</span></summary>
+        <ul>{% for c in S.sobre_dados.lista %}<li>{{ c }}</li>{% endfor %}</ul>
+      </details>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if politicas %}
+<section class="sec sec--tight">
+  <div class="container">
+    <h2 class="sec__t sec__t--sm">Políticas e códigos</h2>
+    <div class="docs">{% for d in politicas %}<a class="doc" href="{{ d.url|default:'#' }}" target="_blank" rel="noopener">{% icone "file" %}<span>{{ d.titulo }}</span>{% icone "download" %}</a>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% endblock %}

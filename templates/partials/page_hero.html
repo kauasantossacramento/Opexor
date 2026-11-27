@@ -1,0 +1,13 @@
+{% load site_tags %}
+<section class="phero{% if escuro is not False %} phero--dark{% endif %}">
+  {% if s.imagem %}<img class="phero__img" src="{{ s.imagem.url }}" alt="" aria-hidden="true" fetchpriority="high">{% endif %}
+  <div class="phero__tex" aria-hidden="true"></div>
+  {% include "partials/rings.html" with classe="phero__rings" %}
+  <div class="container phero__in">
+    {{ trilha }}
+    {% if s.sobretitulo %}<span class="eyebrow eyebrow--light">{{ s.sobretitulo }}</span>{% endif %}
+    <h1 class="phero__t">{% if s.titulo %}{{ s.titulo|destacar:s.destaque }}{% else %}{{ titulo }}{% endif %}</h1>
+    {% if s.subtitulo %}<p class="phero__sub">{{ s.subtitulo }}</p>{% elif subtitulo %}<p class="phero__sub">{{ subtitulo }}</p>{% endif %}
+    {% if extra %}<div class="phero__extra">{{ extra }}</div>{% endif %}
+  </div>
+</section>

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block title %}Seja fornecedor da Opexor — cadastro de fabricantes e distribuidores{% endblock %}
+{% block description %}Fabricantes, distribuidores e importadores: cadastre sua empresa na rede de fornecedores da Opexor e leve seus produtos a empresas e órgãos públicos.{% endblock %}
+
+{% block content %}
+{% breadcrumbs "Seja fornecedor" "" as trilha %}
+{% include "partials/page_hero.html" with s=S.fornecedores_hero %}
+
+<section class="sec">
+  <div class="container">
+    {% avisos "fornecedores" %}
+    {% if S.fornecedores_beneficios.ativo %}
+    <header class="sec__hd sec__hd--center" data-reveal>
+      <span class="eyebrow">{{ S.fornecedores_beneficios.sobretitulo }}</span>
+      <h2 class="sec__t">{{ S.fornecedores_beneficios.titulo|destacar:S.fornecedores_beneficios.destaque }}</h2>
+    </header>
+    <div class="difs difs--light">
+      {% for item in S.fornecedores_beneficios.lista %}{% with p=item|dividir %}
+      <div class="dif" data-reveal><span class="dif__ico">{% cycle "rede" "relogio" "selo" "representacao" as ic %}{% icone ic %}</span><div><h3>{{ p.0 }}</h3><p>{{ p.1 }}</p></div></div>
+      {% endwith %}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="sec sec--off" id="cadastro">
+  <div class="sec__tex" aria-hidden="true"></div>
+  <div class="container form-split">
+    <div class="form-split__aside" data-reveal>
+      <span class="eyebrow">{{ S.fornecedores_criterios.sobretitulo|default:"Homologação" }}</span>
+      <h2 class="sec__t">{{ S.fornecedores_criterios.titulo|default:"O que avaliamos"|destacar:S.fornecedores_criterios.destaque }}</h2>
+      <ul class="ticks ticks--lg">{% for i in S.fornecedores_criterios.lista %}<li>{% icone "check" %}{{ i }}</li>{% endfor %}</ul>
+      <p class="muted">Depois do cadastro, nossa equipe de suprimentos analisa as informações e entra em contato para os próximos passos.</p>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="card card--form form" data-form novalidate data-reveal>
+      {% csrf_token %}{{ form.site_url }}
+      <h3 class="card__t">Cadastro de fornecedor</h3>
+      <div class="form__grid">
+        {% include "partials/form_field.html" with field=form.cnpj %}
+        {% include "partials/form_field.html" with field=form.razao_social %}
+        {% include "partials/form_field.html" with field=form.tipo %}
+        {% include "partials/form_field.html" with field=form.site %}
+        {% include "partials/form_field.html" with field=form.contato %}
+        {% include "partials/form_field.html" with field=form.cargo %}
+        {% include "partials/form_field.html" with field=form.email %}
+        {% include "partials/form_field.html" with field=form.telefone %}
+        <div class="form__duo field--full">
+          {% include "partials/form_field.html" with field=form.cidade %}
+          {% include "partials/form_field.html" with field=form.uf label="UF" %}
+        </div>
+      </div>
+      <p class="cnpj-status" data-cnpj-status hidden></p>
+      <fieldset class="field field--full{% if form.linhas.errors %} field--err{% endif %}">
+        <legend>Linhas que você fornece</legend>
+        <div class="pills">{% for c in form.linhas %}<label class="pill">{{ c.tag }}<span>{{ c.choice_label }}</span></label>{% endfor %}</div>
+      </fieldset>
+      {% include "partials/form_field.html" with field=form.mensagem classe="field--full" %}
+      <label class="drop{% if form.catalogo.errors %} drop--err{% endif %}" data-drop>
+        {{ form.catalogo }}
+        <span class="drop__ico">{% icone "upload" %}</span>
+        <span class="drop__txt"><b>Anexar catálogo ou tabela de preços</b><br>PDF, Excel ou imagem · até 8 MB (opcional)</span>
+      </label>
+      {% for e in form.catalogo.errors %}<small class="field__error">{{ e }}</small>{% endfor %}
+      {% url 'core:privacidade' as url_priv %}
+      {% include "partials/check_field.html" with field=form.aceite label="Concordo com o uso dos dados para avaliação e contato comercial (LGPD)." link=url_priv %}
+      <button type="submit" class="btn btn--block">Enviar cadastro {% icone "arrow" %}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}{{ n.titulo }} | {{ CFG.nome }}{% endblock %}
+{% block description %}{{ n.resumo }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ n.titulo }}{% endblock %}
+{% block og_description %}{{ n.resumo }}{% endblock %}
+{% block og_image %}{% if n.capa %}{{ BASE_URL }}{{ n.capa.url }}{% else %}{{ BASE_URL }}{% static 'img/og-opexor.png' %}{% endif %}{% endblock %}
+{% block head %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"{{ n.titulo|escapejs }}","description":"{{ n.resumo|escapejs }}","datePublished":"{{ n.data|date:'c' }}","dateModified":"{{ n.atualizado_em|date:'c' }}","image":"{% if n.capa %}{{ BASE_URL }}{{ n.capa.url }}{% else %}{{ BASE_URL }}{% static 'img/og-opexor.png' %}{% endif %}","author":{"@type":"Organization","name":"{{ CFG.nome|escapejs }}"},"publisher":{"@id":"{{ BASE_URL }}/#empresa"},"mainEntityOfPage":"{{ CANONICAL }}"}</script>
+{% endblock %}
+
+{% block content %}
+{% url 'core:noticias' as url_n %}
+{% breadcrumbs "Conteúdos" url_n n.titulo|truncatechars:40 "" as trilha %}
+{% include "partials/page_hero.html" with s=None titulo=n.titulo subtitulo=n.resumo %}
+<article class="sec">
+  <div class="container narrow">
+    <div class="art__meta"><span class="tag tag--soft">{{ n.get_categoria_display }}</span><time datetime="{{ n.data|date:'c' }}">{{ n.data|date:"d \d\e F \d\e Y" }}</time><span>· {{ n.tempo_leitura }} min de leitura</span></div>
+    {% if n.capa %}<img class="art__capa" src="{{ n.capa.url }}" alt="">{% endif %}
+    <div class="prose prose--art">{{ n.conteudo|artigo }}</div>
+    <div class="art__share">
+      <span>Compartilhar:</span>
+      <a class="icon-btn" href="https://wa.me/?text={{ n.titulo|urlencode }}%20{{ CANONICAL|urlencode }}" target="_blank" rel="noopener" aria-label="Compartilhar no WhatsApp">{% icone "whatsapp" %}</a>
+      <a class="icon-btn" href="https://www.linkedin.com/sharing/share-offsite/?url={{ CANONICAL|urlencode }}" target="_blank" rel="noopener" aria-label="Compartilhar no LinkedIn">{% icone "linkedin" %}</a>
+      <button class="icon-btn" type="button" data-copiar="{{ CANONICAL }}" aria-label="Copiar link">{% icone "copy" %}</button>
+    </div>
+  </div>
+</article>
+{% if outras %}
+<section class="sec sec--off sec--tight"><div class="container"><h2 class="sec__t sec__t--sm">Continue lendo</h2><div class="ngrid">{% for n in outras %}{% include "partials/noticia_card.html" %}{% endfor %}</div></div></section>
+{% endif %}
+{% include "partials/cta.html" %}
+{% endblock %}

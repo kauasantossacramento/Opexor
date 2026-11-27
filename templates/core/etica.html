@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block title %}Canal de ética | {{ CFG.nome }}{% endblock %}
+{% block description %}Canal de ética da Opexor: relate condutas irregulares com sigilo, inclusive de forma anônima, e acompanhe pelo protocolo.{% endblock %}
+
+{% block content %}
+{% breadcrumbs "Canal de ética" "" as trilha %}
+{% include "partials/page_hero.html" with s=S.etica_hero %}
+<section class="sec">
+  <div class="container">
+    {% if protocolo %}
+    <div class="card okbox" role="status">
+      <span class="okbox__ico">{% icone "check" %}</span>
+      <div><h2>Relato recebido com sucesso.</h2><p>Guarde seu protocolo para consultar o andamento:</p>
+        <div class="protocolo"><strong>{{ protocolo }}</strong><button type="button" class="btn btn--sm btn--ghost" data-copiar="{{ protocolo }}">{% icone "copy" %} Copiar</button></div></div>
+    </div>
+    {% endif %}
+    {% if S.etica_texto.lista %}
+    <div class="difs difs--light difs--3">
+      {% for item in S.etica_texto.lista %}{% with p=item|dividir %}<div class="dif" data-reveal><span class="dif__ico">{% cycle "lock" "escudo" "search" as ic %}{% icone ic %}</span><div><h3>{{ p.0 }}</h3><p>{{ p.1 }}</p></div></div>{% endwith %}{% endfor %}
+    </div>
+    {% endif %}
+    <div class="form-split form-split--even">
+      <form method="post" class="card card--form form" data-form novalidate>
+        {% csrf_token %}{{ form.site_url }}
+        <h2 class="card__t">Fazer um relato</h2>
+        {% include "partials/form_field.html" with field=form.categoria label="Tipo de ocorrência" %}
+        {% include "partials/form_field.html" with field=form.relato label="Relato" %}
+        <label class="check">{{ form.anonima }}<span class="check__box" aria-hidden="true"></span><span>{{ form.anonima.label }}</span></label>
+        <div class="form__grid" data-identificacao>
+          {% include "partials/form_field.html" with field=form.nome label="Nome" %}
+          {% include "partials/form_field.html" with field=form.contato label="Contato" %}
+        </div>
+        <button type="submit" class="btn btn--block">Enviar relato {% icone "arrow" %}</button>
+      </form>
+      <div>
+        <form method="get" class="card form">
+          <h2 class="card__t">Consultar protocolo</h2>
+          {% include "partials/form_field.html" with field=consulta.protocolo label="Protocolo" %}
+          <button type="submit" class="btn btn--ghost btn--block">{% icone "search" %} Consultar</button>
+          {% if resultado == "nao-encontrado" %}<div class="alert">{% icone "alert" %}<div>Protocolo não encontrado.</div></div>
+          {% elif resultado %}
+          <div class="status__msg"><small>Situação</small><p><span class="badge badge--ok">{{ resultado.get_status_display }}</span></p>{% if resultado.resposta %}{{ resultado.resposta|paragrafos }}{% endif %}</div>
+          {% endif %}
+        </form>
+        {% if politicas %}<div class="docs docs--col">{% for d in politicas %}<a class="doc" href="{{ d.url|default:'#' }}" target="_blank" rel="noopener">{% icone "file" %}<span>{{ d.titulo }}</span>{% icone "download" %}</a>{% endfor %}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

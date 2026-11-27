@@ -1,0 +1,5 @@
+<label class="check{% if field.errors %} check--err{% endif %}">
+  {{ field }}<span class="check__box" aria-hidden="true"></span>
+  <span>{{ label|default:field.label }}{% if link %} <a href="{{ link }}" target="_blank">Ler política</a>{% endif %}</span>
+</label>
+{% for e in field.errors %}<small class="field__error">{{ e }}</small>{% endfor %}

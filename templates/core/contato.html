@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block title %}Contato | {{ CFG.nome }} — {{ CFG.cidade }}/{{ CFG.uf }}{% endblock %}
+{% block description %}Fale com a Opexor: comercial, licitações, consultoria e pós-venda. {{ CFG.endereco }}.{% endblock %}
+
+{% block content %}
+{% breadcrumbs "Contato" "" as trilha %}
+{% include "partials/page_hero.html" with s=S.contato_hero %}
+<section class="sec">
+  <div class="container contato">
+    <div class="contato__info" data-reveal>
+      {% avisos "contato" %}
+      <ul class="cinfo cinfo--cards">
+        <li><span class="cinfo__ico">{% icone "phone" %}</span><div><small>Telefone</small><a href="tel:{{ CFG.telefone_link }}">{{ CFG.telefone }}</a></div></li>
+        {% if CFG.whatsapp %}<li><span class="cinfo__ico">{% icone "whatsapp" %}</span><div><small>WhatsApp</small><a href="https://wa.me/{{ CFG.whatsapp }}" target="_blank" rel="noopener">Iniciar conversa</a></div></li>{% endif %}
+        <li><span class="cinfo__ico">{% icone "mail" %}</span><div><small>E-mail</small><a href="mailto:{{ CFG.email }}">{{ CFG.email }}</a></div></li>
+        <li><span class="cinfo__ico">{% icone "clock" %}</span><div><small>Horário</small><span>{{ CFG.horario }}</span></div></li>
+        <li class="cinfo__wide"><span class="cinfo__ico">{% icone "pin" %}</span><div><small>Endereço</small><span>{{ CFG.endereco }}</span></div></li>
+      </ul>
+      <div class="mapa">
+        <iframe title="Mapa — {{ CFG.nome }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="{% if CFG.mapa_embed %}{{ CFG.mapa_embed }}{% else %}https://maps.google.com/maps?q={{ CFG.endereco_mapa|urlencode }}&output=embed{% endif %}"></iframe>
+      </div>
+    </div>
+    <div class="card card--form" data-reveal>
+      <h2 class="card__t">Envie uma mensagem</h2>
+      {% include "partials/contato_form.html" %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block title %}Página não encontrada | {{ CFG.nome|default:"Opexor" }}{% endblock %}
+{% block robots %}noindex{% endblock %}
+{% block content %}
+<section class="phero phero--dark phero--full">
+  <div class="phero__tex" aria-hidden="true"></div>
+  {% include "partials/rings.html" with classe="phero__rings" %}
+  <div class="container phero__in phero__in--center">
+    <span class="eyebrow eyebrow--light">Erro 404</span>
+    <h1 class="phero__t">Esta página saiu do <em>fluxo</em>.</h1>
+    <p class="phero__sub">O endereço pode ter mudado. Que tal voltar ao início ou ver nossas soluções?</p>
+    <div class="hero__actions"><a href="/" class="btn btn--glow">Ir para o início {% icone "arrow" %}</a><a href="/solucoes/" class="btn btn--ghost-light">Ver soluções</a></div>
+  </div>
+</section>
+{% endblock %}

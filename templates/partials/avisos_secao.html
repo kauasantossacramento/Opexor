@@ -1,0 +1,15 @@
+{% load site_tags %}
+{% for a in avisos %}
+<div class="aviso aviso--{{ a.tipo }}" data-reveal>
+  {% if a.imagem %}<img class="aviso__img" src="{{ a.imagem.url }}" alt="" loading="lazy">{% else %}<span class="aviso__ico">{% if a.tipo == 'licitacao' %}{% icone "governo" %}{% elif a.tipo == 'fornecedor' %}{% icone "fornecedores" %}{% elif a.tipo == 'vagas' %}{% icone "briefcase" %}{% elif a.tipo == 'comercial' %}{% icone "compras" %}{% elif a.tipo == 'urgente' %}{% icone "alert" %}{% else %}{% icone "info" %}{% endif %}</span>{% endif %}
+  <div class="aviso__body">
+    <span class="tag tag--{{ a.tipo }}">{{ a.tipo_nome }}</span>
+    <h3>{{ a.titulo }}</h3>
+    {% if a.texto %}<p>{{ a.texto|truncatechars:240 }}</p>{% endif %}
+  </div>
+  <div class="aviso__actions">
+    {% if a.link %}<a href="{{ a.link }}" class="btn btn--sm">{{ a.botao_texto|default:"Saiba mais" }} {% icone "arrow" %}</a>{% endif %}
+    {% if a.anexo and a.link != a.anexo.url %}<a href="{{ a.anexo.url }}" class="btn btn--sm btn--ghost" target="_blank" rel="noopener">{% icone "download" %} Anexo</a>{% endif %}
+  </div>
+</div>
+{% endfor %}

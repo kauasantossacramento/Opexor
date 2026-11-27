@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+
+{% block head %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"{{ CFG.nome|escapejs }}","url":"{{ BASE_URL }}/"}</script>
+{% endblock %}
+
+{% block content %}
+{% with h=S.home_hero %}
+<section class="hero" aria-labelledby="hero-t">
+  {% if h.imagem %}<img class="hero__img" src="{{ h.imagem.url }}" alt="" aria-hidden="true" fetchpriority="high">{% endif %}
+  <div class="hero__tex" aria-hidden="true"></div>
+  <div class="hero__glow" aria-hidden="true"></div>
+  {% include "partials/rings.html" with classe="hero__rings" %}
+  <div class="container hero__in">
+    <div class="hero__txt">
+      {% if h.sobretitulo %}<span class="eyebrow eyebrow--light" data-reveal>{{ h.sobretitulo }}</span>{% endif %}
+      <h1 id="hero-t" class="hero__t" data-reveal>{{ h.titulo|destacar:h.destaque }}</h1>
+      {% if h.texto %}<div class="hero__lead" data-reveal>{{ h.texto|paragrafos }}</div>{% endif %}
+      <div class="hero__actions" data-reveal>
+        <a href="{{ h.botao_link|default:'/cotacao/' }}" class="btn btn--glow">{{ h.botao_texto|default:"Solicitar cotação" }} {% icone "arrow" %}</a>
+        <a href="{% url 'core:solucoes' %}" class="btn btn--ghost-light">Conhecer soluções</a>
+      </div>
+      {% if h.lista %}
+      <ul class="hero__pills" data-reveal>
+        {% for i in h.lista %}<li>{% icone "check" %}{{ i }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+
+    {# Painel ilustrativo: mostra o fluxo de uma cotação andando pelas 4 etapas #}
+    <div class="tracker" data-tracker aria-hidden="true">
+      <div class="tracker__hd">
+        <img src="{% static 'img/simbolo.svg' %}" alt="" width="34" height="34">
+        <div><small>Cotação</small><strong>OPX-2611-7F3A2C</strong></div>
+        <span class="tracker__status" data-tracker-status>Em análise</span>
+      </div>
+      <ul class="tracker__itens">
+        <li><span class="tracker__ico">{% icone "informatica" %}</span><span>Notebook 15,6" i5 16GB</span><b>24 un</b></li>
+        <li><span class="tracker__ico">{% icone "escritorio" %}</span><span>Papel A4 75g — caixa c/ 10</span><b>80 cx</b></li>
+        <li><span class="tracker__ico">{% icone "moveis" %}</span><span>Cadeira ergonômica NR-17</span><b>30 un</b></li>
+      </ul>
+      <ol class="tracker__steps">
+        {% for e in etapas|slice:":4" %}<li data-step="{{ forloop.counter0 }}"><span class="tracker__dot">{% icone e.icone %}</span><small>{{ e.titulo }}</small></li>{% empty %}
+        <li data-step="0"><span class="tracker__dot">{% icone "compras" %}</span><small>Compras</small></li>
+        <li data-step="1"><span class="tracker__dot">{% icone "contratos" %}</span><small>Contratos</small></li>
+        <li data-step="2"><span class="tracker__dot">{% icone "fornecedores" %}</span><small>Fornecedores</small></li>
+        <li data-step="3"><span class="tracker__dot">{% icone "operacoes" %}</span><small>Operações</small></li>
+        {% endfor %}
+      </ol>
+      <div class="tracker__bar"><span data-tracker-bar></span></div>
+      <div class="tracker__ft"><span>{% icone "clock" %} Atualizado agora</span><span>134 itens · 3 linhas</span></div>
+    </div>
+  </div>
+  <a href="#fluxo" class="hero__scroll" aria-label="Rolar para o conteúdo"><span></span></a>
+</section>
+{% endwith %}
+
+{% if solucoes %}
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    {% for _ in "12" %}{% for s in solucoes %}{% for i in s.lista_itens|slice:":3" %}<span>{% icone s.icone %}{{ i }}</span>{% endfor %}{% endfor %}{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="container">{% avisos "home" %}</div>
+
+{# ------------------------------------------------------------ fluxo #}
+{% if S.home_fluxo.ativo and etapas %}
+<section class="sec fluxo" id="fluxo">
+  <div class="container">
+    <header class="sec__hd sec__hd--center" data-reveal>
+      <span class="eyebrow">{{ S.home_fluxo.sobretitulo }}</span>
+      <h2 class="sec__t">{{ S.home_fluxo.titulo|destacar:S.home_fluxo.destaque }}</h2>
+      {% if S.home_fluxo.subtitulo %}<p class="sec__sub">{{ S.home_fluxo.subtitulo }}</p>{% endif %}
+    </header>
+    <ol class="rail" data-rail>
+      <li class="rail__line" aria-hidden="true"><span data-rail-fill></span></li>
+      {% for e in etapas %}
+      <li class="rail__step" data-rail-step>
+        <span class="rail__node"><span class="rail__num">0{{ forloop.counter }}</span>{% icone e.icone %}</span>
+        <h3>{{ e.titulo }}</h3>
+        <p>{{ e.resumo }}</p>
+        {% if e.lista %}<ul>{% for i in e.lista %}<li>{% icone "check" %}{{ i }}</li>{% endfor %}</ul>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------ soluções #}
+{% if S.home_solucoes.ativo and solucoes %}
+<section class="sec sec--off" id="solucoes">
+  <div class="sec__tex" aria-hidden="true"></div>
+  <div class="container">
+    <header class="sec__hd sec__hd--split" data-reveal>
+      <div>
+        <span class="eyebrow">{{ S.home_solucoes.sobretitulo }}</span>
+        <h2 class="sec__t">{{ S.home_solucoes.titulo|destacar:S.home_solucoes.destaque }}</h2>
+      </div>
+      <div>
+        {% if S.home_solucoes.subtitulo %}<p class="sec__sub">{{ S.home_solucoes.subtitulo }}</p>{% endif %}
+        <a href="{{ S.home_solucoes.botao_link|default:'/solucoes/' }}" class="btn btn--ghost">{{ S.home_solucoes.botao_texto|default:"Ver todas" }} {% icone "arrow" %}</a>
+      </div>
+    </header>
+    {% avisos "home-solucoes" %}
+    <div class="sgrid">
+      {% for s in solucoes %}{% include "partials/solucao_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------ números #}
+{% if numeros %}
+<section class="nums" aria-label="Números da Opexor">
+  <div class="container nums__grid">
+    {% for n in numeros %}
+    <div class="num" data-reveal>
+      <strong>{{ n.prefixo }}<span data-count="{{ n.valor }}">{{ n.valor }}</span>{{ n.sufixo }}</strong>
+      <span>{{ n.rotulo }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------ setor público #}
+{% if S.home_publico.ativo %}
+<section class="sec">
+  <div class="container split">
+    <div class="split__txt" data-reveal>
+      <span class="eyebrow">{{ S.home_publico.sobretitulo }}</span>
+      <h2 class="sec__t">{{ S.home_publico.titulo|destacar:S.home_publico.destaque }}</h2>
+      {{ S.home_publico.texto|paragrafos }}
+      <a href="{{ S.home_publico.botao_link|default:'/setor-publico/' }}" class="btn">{{ S.home_publico.botao_texto|default:"Saiba mais" }} {% icone "arrow" %}</a>
+    </div>
+    <div class="media-stack">
+    {% if S.home_publico.imagem %}<img class="media-stack__img" src="{{ S.home_publico.imagem.url }}" alt="Assinatura de contrato" loading="lazy">{% endif %}
+    <div class="checkcard" data-reveal>
+      <div class="checkcard__hd">
+        <span class="checkcard__ico">{% icone "governo" %}</span>
+        <div><small>Pronta para</small><strong>Lei nº 14.133/2021</strong></div>
+      </div>
+      <ul class="checkcard__list">
+        {% for i in S.home_publico.lista %}<li style="--i:{{ forloop.counter0 }}"><span class="checkcard__ok">{% icone "check" %}</span>{{ i }}</li>{% endfor %}
+      </ul>
+      <div class="checkcard__ft"><span>CNPJ</span><strong>{{ CFG.cnpj }}</strong><button type="button" class="icon-btn icon-btn--sm" data-copiar="{{ CFG.cnpj }}" aria-label="Copiar CNPJ">{% icone "copy" %}</button></div>
+    </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------ segmentos #}
+{% if S.home_segmentos.ativo and segmentos %}
+<section class="sec sec--tight">
+  <div class="container">
+    <header class="sec__hd sec__hd--center" data-reveal>
+      <span class="eyebrow">{{ S.home_segmentos.sobretitulo }}</span>
+      <h2 class="sec__t">{{ S.home_segmentos.titulo|destacar:S.home_segmentos.destaque }}</h2>
+    </header>
+    <div class="segs">
+      {% for g in segmentos %}
+      <div class="seg" data-reveal>
+        <span class="seg__ico">{% icone g.icone %}</span>
+        <h3>{{ g.titulo }}</h3>
+        <p>{{ g.resumo }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------ diferenciais #}
+{% if S.home_diferenciais.ativo and diferenciais %}
+<section class="sec sec--navy">
+  <div class="sec__tex sec__tex--neg" aria-hidden="true"></div>
+  <div class="container">
+    <header class="sec__hd" data-reveal>
+      <span class="eyebrow eyebrow--light">{{ S.home_diferenciais.sobretitulo }}</span>
+      <h2 class="sec__t">{{ S.home_diferenciais.titulo|destacar:S.home_diferenciais.destaque }}</h2>
+    </header>
+    <div class="difs">
+      {% for d in diferenciais %}
+      <div class="dif" data-reveal>
+        <span class="dif__ico">{% icone d.icone %}</span>
+        <div><h3>{{ d.titulo }}</h3><p>{{ d.resumo }}</p></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+
+{# ------------------------------------------------------------ fornecedor #}
+{% if S.home_fornecedor.ativo %}
+<section class="sec sec--tight">
+  <div class="container">
+    <div class="banner{% if S.home_fornecedor.imagem %} banner--img{% endif %}" data-reveal>
+      {% if S.home_fornecedor.imagem %}<img class="banner__img" src="{{ S.home_fornecedor.imagem.url }}" alt="" loading="lazy">{% endif %}
+      <span class="banner__ico">{% icone "fornecedores" %}</span>
+      <div class="banner__txt">
+        <span class="eyebrow">{{ S.home_fornecedor.sobretitulo }}</span>
+        <h2>{{ S.home_fornecedor.titulo|destacar:S.home_fornecedor.destaque }}</h2>
+        <p>{{ S.home_fornecedor.texto }}</p>
+      </div>
+      <a href="{{ S.home_fornecedor.botao_link|default:'/seja-fornecedor/' }}" class="btn">{{ S.home_fornecedor.botao_texto|default:"Cadastrar" }} {% icone "arrow" %}</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------ notícias #}
+{% if S.home_noticias.ativo and noticias %}
+<section class="sec sec--off">
+  <div class="container">
+    <header class="sec__hd sec__hd--split" data-reveal>
+      <div>
+        <span class="eyebrow">{{ S.home_noticias.sobretitulo }}</span>
+        <h2 class="sec__t">{{ S.home_noticias.titulo|destacar:S.home_noticias.destaque }}</h2>
+      </div>
+      <a href="{{ S.home_noticias.botao_link|default:'/noticias/' }}" class="btn btn--ghost">{{ S.home_noticias.botao_texto|default:"Ver todas" }} {% icone "arrow" %}</a>
+    </header>
+    <div class="ngrid">
+      {% for n in noticias %}{% include "partials/noticia_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------ contato #}
+{% if S.home_contato.ativo %}
+<section class="sec" id="contato">
+  <div class="container contato">
+    <div class="contato__info" data-reveal>
+      <span class="eyebrow">{{ S.home_contato.sobretitulo }}</span>
+      <h2 class="sec__t">{{ S.home_contato.titulo|destacar:S.home_contato.destaque }}</h2>
+      {{ S.home_contato.texto|paragrafos }}
+      <ul class="cinfo">
+        <li><span class="cinfo__ico">{% icone "phone" %}</span><div><small>Telefone</small><a href="tel:{{ CFG.telefone_link }}">{{ CFG.telefone }}</a></div></li>
+        <li><span class="cinfo__ico">{% icone "mail" %}</span><div><small>E-mail</small><a href="mailto:{{ CFG.email }}">{{ CFG.email }}</a></div></li>
+        <li><span class="cinfo__ico">{% icone "pin" %}</span><div><small>Endereço</small><span>{{ CFG.endereco }}</span></div></li>
+      </ul>
+    </div>
+    <div class="card card--form" data-reveal>
+      <h3 class="card__t">Envie uma mensagem</h3>
+      {% include "partials/contato_form.html" %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

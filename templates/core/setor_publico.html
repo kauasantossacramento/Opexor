@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block title %}Setor público — fornecedora para licitações e atas de registro de preços | {{ CFG.nome }}{% endblock %}
+{% block description %}Opexor atende prefeituras, câmaras, autarquias, escolas e hospitais: propostas no padrão do edital, documentação de habilitação e entrega por empenho. CNPJ {{ CFG.cnpj }}.{% endblock %}
+
+{% block content %}
+{% breadcrumbs "Setor público" "" as trilha %}
+{% include "partials/page_hero.html" with s=S.publico_hero %}
+
+<section class="sec">
+  <div class="container">
+    {% avisos "setor-publico" %}
+    {% if S.publico_como.ativo %}
+    <header class="sec__hd sec__hd--center" data-reveal>
+      <span class="eyebrow">{{ S.publico_como.sobretitulo }}</span>
+      <h2 class="sec__t">{{ S.publico_como.titulo|destacar:S.publico_como.destaque }}</h2>
+    </header>
+    <ol class="timeline">
+      {% for item in S.publico_como.lista %}{% with p=item|dividir %}
+      <li class="timeline__i" data-reveal><span class="timeline__n">{{ forloop.counter }}</span><div><h3>{{ p.0 }}</h3><p>{{ p.1 }}</p></div></li>
+      {% endwith %}{% endfor %}
+    </ol>
+    {% endif %}
+  </div>
+</section>
+
+<section class="sec sec--off" id="habilitacao">
+  <div class="sec__tex" aria-hidden="true"></div>
+  <div class="container">
+    <header class="sec__hd sec__hd--split" data-reveal>
+      <div>
+        <span class="eyebrow">{{ S.publico_docs.sobretitulo|default:"Habilitação" }}</span>
+        <h2 class="sec__t">{{ S.publico_docs.titulo|default:"Documentos"|destacar:S.publico_docs.destaque }}</h2>
+      </div>
+      {% if S.publico_docs.texto %}<p class="sec__sub">{{ S.publico_docs.texto }}</p>{% endif %}
+    </header>
+    <div class="habil">
+      {% for d in habilitacao %}
+      <div class="habil__i habil__i--{{ d.situacao }}" data-reveal>
+        <span class="habil__ico">{% icone "file" %}</span>
+        <div class="habil__txt">
+          <h3>{{ d.titulo }}</h3>
+          {% if d.descricao %}<p>{{ d.descricao }}</p>{% endif %}
+          <div class="habil__meta">
+            {% if d.situacao == "valido" %}<span class="badge badge--ok">Válida até {{ d.validade|date:"d/m/Y" }}</span>
+            {% elif d.situacao == "vencendo" %}<span class="badge badge--warn">Vence em {{ d.dias_restantes }} dia{{ d.dias_restantes|pluralize }}</span>
+            {% elif d.situacao == "vencido" %}<span class="badge badge--off">Em renovação</span>
+            {% elif d.emissao %}<span class="badge badge--soft">Emitido em {{ d.emissao|date:"d/m/Y" }}</span>
+            {% else %}<span class="badge badge--soft">Sob solicitação</span>{% endif %}
+          </div>
+        </div>
+        {% if d.url %}<a href="{{ d.url }}" class="icon-btn" target="_blank" rel="noopener" aria-label="Baixar {{ d.titulo }}">{% icone "download" %}</a>
+        {% else %}<a href="{% url 'core:contato' %}?assunto=licitacao" class="habil__ask">Solicitar</a>{% endif %}
+      </div>
+      {% empty %}
+      <p class="vazio">Documentos disponíveis sob solicitação.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="container split split--top">
+    <div class="ficha" data-reveal>
+      <div class="ficha__hd">
+        <span class="eyebrow">{{ S.publico_dados.sobretitulo|default:"Cadastro" }}</span>
+        <h2 class="sec__t">{{ S.publico_dados.titulo|default:"Dados para cadastro"|destacar:S.publico_dados.destaque }}</h2>
+      </div>
+      <dl class="ficha__dl">
+        <div><dt>Razão social</dt><dd>{{ CFG.razao_social }}</dd></div>
+        <div><dt>CNPJ</dt><dd>{{ CFG.cnpj }} <button type="button" class="icon-btn icon-btn--sm" data-copiar="{{ CFG.cnpj }}" aria-label="Copiar CNPJ">{% icone "copy" %}</button></dd></div>
+        <div><dt>Endereço</dt><dd>{{ CFG.endereco }}</dd></div>
+        <div><dt>E-mail</dt><dd><a href="mailto:{{ CFG.email }}">{{ CFG.email }}</a></dd></div>
+        <div><dt>Telefone</dt><dd><a href="tel:{{ CFG.telefone_link }}">{{ CFG.telefone }}</a></dd></div>
+      </dl>
+      {% if S.publico_dados.lista %}
+      <details class="ficha__cnae" open>
+        <summary>Atividades econômicas (CNAE) <span>{{ S.publico_dados.lista|length }}</span></summary>
+        <ul>{% for c in S.publico_dados.lista %}<li>{{ c }}</li>{% endfor %}</ul>
+      </details>
+      {% endif %}
+    </div>
+    <div class="split__txt" data-reveal>
+      <span class="eyebrow">Objetos que atendemos</span>
+      <h2 class="sec__t">Linhas habilitadas para <em>fornecimento</em></h2>
+      <div class="chips chips--col">{% for o in solucoes %}<a href="{{ o.get_absolute_url }}" class="chip">{% icone o.icone %}{{ o.titulo }}</a>{% endfor %}</div>
+      <div class="split__actions">
+        <a href="{% url 'core:cotacao' %}?tipo=orgao" class="btn">Solicitar cotação para órgão {% icone "arrow" %}</a>
+        <a href="{% url 'core:contato' %}?assunto=licitacao" class="btn btn--ghost">Falar com licitações</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

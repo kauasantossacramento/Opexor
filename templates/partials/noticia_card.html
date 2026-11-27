@@ -1,0 +1,12 @@
+{% load site_tags %}
+<article class="ncard" data-reveal>
+  <a href="{{ n.get_absolute_url }}" class="ncard__img{% if not n.capa %} ncard__img--tex{% endif %}" tabindex="-1" aria-hidden="true">
+    {% if n.capa %}<img src="{{ n.capa.url }}" alt="" loading="lazy">{% else %}<span class="ncard__cat-big">{{ n.get_categoria_display }}</span>{% endif %}
+  </a>
+  <div class="ncard__body">
+    <div class="ncard__meta"><span class="tag tag--soft">{{ n.get_categoria_display }}</span><time datetime="{{ n.data|date:'c' }}">{{ n.data|date:"d M Y" }}</time></div>
+    <h3><a href="{{ n.get_absolute_url }}">{{ n.titulo }}</a></h3>
+    <p>{{ n.resumo|truncatechars:150 }}</p>
+    <span class="ncard__more">Ler · {{ n.tempo_leitura }} min {% icone "arrow" %}</span>
+  </div>
+</article>

@@ -1,0 +1,18 @@
+{% load site_tags %}
+{% if S.home_cta.ativo %}
+<section class="cta" data-reveal>
+  <div class="container">
+    <div class="cta__box">
+      {% include "partials/rings.html" with classe="cta__rings" %}
+      <div class="cta__txt">
+        <h2>{{ S.home_cta.titulo|destacar:S.home_cta.destaque }}</h2>
+        {% if S.home_cta.texto %}<p>{{ S.home_cta.texto }}</p>{% endif %}
+      </div>
+      <div class="cta__actions">
+        <a href="{{ S.home_cta.botao_link|default:'/cotacao/' }}" class="btn btn--glow">{{ S.home_cta.botao_texto|default:"Solicitar cotação" }} {% icone "arrow" %}</a>
+        <a href="{% url 'core:cotacao_acompanhar' %}" class="btn btn--link-light">Já tenho um protocolo</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}

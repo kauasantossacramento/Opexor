@@ -1,0 +1,216 @@
+{% load static site_tags %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>try{var t=localStorage.getItem("opx:tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  {% block meta %}
+  <title>{% block title %}{{ CFG.nome }} — {{ CFG.slogan }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ CFG.meta_descricao }}{% endblock %}">
+  {% endblock %}
+  {% if CFG.palavras_chave %}<meta name="keywords" content="{{ CFG.palavras_chave }}">{% endif %}
+  {% if CFG.verificacao_google %}<meta name="google-site-verification" content="{{ CFG.verificacao_google }}">{% endif %}
+  <link rel="canonical" href="{% block canonical %}{{ CANONICAL }}{% endblock %}">
+  <meta name="robots" content="{% block robots %}index, follow, max-image-preview:large{% endblock %}">
+  <meta name="theme-color" content="#003058">
+  <meta name="geo.region" content="BR-{{ CFG.uf }}"><meta name="geo.placename" content="{{ CFG.cidade }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="{{ CFG.nome }}">
+  <meta property="og:title" content="{% block og_title %}{{ CFG.nome }} — {{ CFG.slogan }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ CFG.meta_descricao }}{% endblock %}">
+  <meta property="og:url" content="{{ CANONICAL }}">
+  <meta property="og:image" content="{% block og_image %}{{ BASE_URL }}{% static 'img/og-opexor.png' %}{% endblock %}">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static 'img/favicon-32.png' %}" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% static 'site.webmanifest' %}">
+  <link rel="preload" href="{% static 'fonts/sora-latin-700-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/montserrat-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% schema_org %}
+  {% block head %}{% endblock %}
+  {% if CFG.codigo_analytics %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ CFG.codigo_analytics|urlencode }}"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","{{ CFG.codigo_analytics|escapejs }}");</script>
+  {% endif %}
+</head>
+<body class="pg-{{ PAGINA|default:'outra' }} {% block body_class %}{% endblock %}">
+{% include "partials/icons.html" %}
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+{% for a in AVISOS_FAIXA %}
+<div class="faixa faixa--{{ a.tipo }}" data-faixa="{{ a.chave_cliente }}">
+  <div class="container faixa__in">
+    <span class="faixa__pulse" aria-hidden="true"></span>
+    <p><strong>{{ a.titulo }}</strong>{% if a.texto %} <span class="faixa__txt">{{ a.texto|truncatechars:110 }}</span>{% endif %}</p>
+    {% if a.link %}<a href="{{ a.link }}" class="faixa__link">{{ a.botao_texto|default:"Saiba mais" }} {% icone "arrow" %}</a>{% endif %}
+    <button class="faixa__x" type="button" aria-label="Fechar aviso">{% icone "close" %}</button>
+  </div>
+</div>
+{% endfor %}
+
+<header class="hdr {% block header_class %}hdr--over{% endblock %}" id="topo">
+  <div class="container hdr__in">
+    <a href="{% url 'core:home' %}" class="hdr__logo" aria-label="{{ CFG.nome }} — página inicial">
+      <img class="logo-neg" src="{% if CFG.logo_branca %}{{ CFG.logo_branca.url }}{% else %}{% static 'img/logo-branca.svg' %}{% endif %}" alt="{{ CFG.nome }}" width="156" height="40">
+      <img class="logo-pos" src="{% if CFG.logo %}{{ CFG.logo.url }}{% else %}{% static 'img/logo.svg' %}{% endif %}" alt="" width="156" height="40" aria-hidden="true">
+    </a>
+    <nav class="nav" id="nav" aria-label="Menu principal">
+      <a href="{% url 'core:sobre' %}" class="nav__a {% if PAGINA == 'sobre' %}on{% endif %}">Sobre</a>
+      <div class="nav__drop">
+        <a href="{% url 'core:solucoes' %}" class="nav__a {% if PAGINA == 'solucoes' %}on{% endif %}" aria-haspopup="true">Soluções {% icone "chevron" "ico ico--chev" %}</a>
+        <div class="mega" role="menu">
+          <div class="mega__grid">
+            {% for s in MENU_SOLUCOES %}
+            <a href="{{ s.get_absolute_url }}" class="mega__item" role="menuitem">
+              <span class="mega__ico">{% icone s.icone %}</span>
+              <span><strong>{{ s.titulo }}</strong><small>{{ s.resumo|truncatechars:62 }}</small></span>
+            </a>
+            {% endfor %}
+          </div>
+          <a href="{% url 'core:cotacao' %}" class="mega__cta">
+            <span><strong>Precisa de vários itens?</strong><small>Monte uma lista com todas as linhas e envie em uma cotação só.</small></span>
+            <span class="btn btn--sm">Cotação online {% icone "arrow" %}</span>
+          </a>
+        </div>
+      </div>
+      <a href="{% url 'core:setor_publico' %}" class="nav__a {% if PAGINA == 'setor-publico' %}on{% endif %}">Setor público</a>
+      <a href="{% url 'core:fornecedores' %}" class="nav__a {% if PAGINA == 'fornecedores' %}on{% endif %}">Seja fornecedor</a>
+      <a href="{% url 'core:noticias' %}" class="nav__a {% if PAGINA == 'noticias' %}on{% endif %}">Conteúdos</a>
+      <a href="{% url 'core:contato' %}" class="nav__a {% if PAGINA == 'contato' %}on{% endif %}">Contato</a>
+      <div class="nav__mobile-extra">
+        <a href="{% url 'core:carreiras' %}">Carreiras</a>
+        <a href="{% url 'core:cotacao_acompanhar' %}">Acompanhar cotação</a>
+        <a href="tel:{{ CFG.telefone_link }}">{% icone "phone" %} {{ CFG.telefone }}</a>
+        <a href="mailto:{{ CFG.email }}">{% icone "mail" %} {{ CFG.email }}</a>
+      </div>
+    </nav>
+    <div class="hdr__actions">
+      <button class="icon-btn" type="button" data-tema aria-label="Alternar tema claro/escuro">{% icone "moon" "ico ico--moon" %}{% icone "sun" "ico ico--sun" %}</button>
+      <button class="icon-btn lista-btn" type="button" data-lista-abrir aria-label="Minha lista de cotação" aria-controls="lista">
+        {% icone "list" %}<span class="lista-btn__n" data-lista-n hidden>0</span>
+      </button>
+      <a href="{% url 'core:cotacao' %}" class="btn btn--sm hdr__cta">Cotação online</a>
+      <button class="hdr__burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo">
+  {% if messages %}
+  <div class="toasts" role="status" aria-live="polite">
+    {% for m in messages %}<div class="toast toast--{{ m.tags }}">{% if m.tags == 'success' %}{% icone "check" %}{% else %}{% icone "alert" %}{% endif %}<span>{{ m }}</span></div>{% endfor %}
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="ftr">
+  <div class="ftr__tex" aria-hidden="true"></div>
+  <div class="container ftr__top">
+    <div class="ftr__brand">
+      <img src="{% if CFG.logo_branca %}{{ CFG.logo_branca.url }}{% else %}{% static 'img/logo-branca.svg' %}{% endif %}" alt="{{ CFG.nome }}" width="180" height="46" loading="lazy">
+      <p>{{ CFG.slogan }}.</p>
+      <div class="social">
+        {% if CFG.instagram %}<a href="{{ CFG.instagram }}" target="_blank" rel="noopener" aria-label="Instagram">{% icone "instagram" %}</a>{% endif %}
+        {% if CFG.linkedin %}<a href="{{ CFG.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn">{% icone "linkedin" %}</a>{% endif %}
+        {% if CFG.facebook %}<a href="{{ CFG.facebook }}" target="_blank" rel="noopener" aria-label="Facebook">{% icone "facebook" %}</a>{% endif %}
+        {% if CFG.youtube %}<a href="{{ CFG.youtube }}" target="_blank" rel="noopener" aria-label="YouTube">{% icone "youtube" %}</a>{% endif %}
+      </div>
+    </div>
+    <div>
+      <h2 class="ftr__h">Soluções</h2>
+      <ul class="ftr__links">
+        {% for s in MENU_SOLUCOES %}<li><a href="{{ s.get_absolute_url }}">{{ s.titulo }}</a></li>{% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h2 class="ftr__h">Empresa</h2>
+      <ul class="ftr__links">
+        <li><a href="{% url 'core:sobre' %}">Sobre a Opexor</a></li>
+        <li><a href="{% url 'core:setor_publico' %}">Setor público</a></li>
+        <li><a href="{% url 'core:fornecedores' %}">Seja fornecedor</a></li>
+        <li><a href="{% url 'core:carreiras' %}">Carreiras</a></li>
+        <li><a href="{% url 'core:noticias' %}">Conteúdos</a></li>
+        <li><a href="{% url 'core:etica' %}">Canal de ética</a></li>
+        <li><a href="{% url 'core:privacidade' %}">Privacidade (LGPD)</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="ftr__h">Atendimento</h2>
+      <ul class="ftr__contact">
+        <li>{% icone "pin" %}<span>{{ CFG.logradouro }}<br>{{ CFG.bairro }} · {{ CFG.cidade }}/{{ CFG.uf }}<br>CEP {{ CFG.cep }}</span></li>
+        <li>{% icone "phone" %}<a href="tel:{{ CFG.telefone_link }}">{{ CFG.telefone }}</a></li>
+        <li>{% icone "mail" %}<a href="mailto:{{ CFG.email }}">{{ CFG.email }}</a></li>
+        {% if CFG.horario %}<li>{% icone "clock" %}<span>{{ CFG.horario }}</span></li>{% endif %}
+      </ul>
+      <a href="{% url 'core:cotacao_acompanhar' %}" class="ftr__track">{% icone "search" %} Acompanhar cotação</a>
+    </div>
+  </div>
+  <div class="container ftr__bottom">
+    <span>© {% now "Y" %} {{ CFG.razao_social }} · CNPJ {{ CFG.cnpj }}</span>
+    <span class="ftr__credit">Feito com <span class="ftr__heart" aria-label="amor">♡</span> por <strong>KS Tec</strong></span>
+    <a href="#topo" class="ftr__up">Voltar ao topo {% icone "arrow" "ico ico--up" %}</a>
+  </div>
+</footer>
+
+{# ------------------------------------------------ lista de cotação (gaveta) #}
+<aside class="lista" id="lista" aria-label="Minha lista de cotação" aria-hidden="true">
+  <div class="lista__bg" data-lista-fechar></div>
+  <div class="lista__box" role="dialog" aria-modal="true" aria-labelledby="lista-t">
+    <header class="lista__hd">
+      <div><span class="eyebrow">Cotação online</span><h2 id="lista-t">Minha lista</h2></div>
+      <button class="icon-btn" type="button" data-lista-fechar aria-label="Fechar lista">{% icone "close" %}</button>
+    </header>
+    <ul class="lista__itens" data-lista-itens></ul>
+    <div class="lista__vazia" data-lista-vazia>
+      <span class="lista__vazia-ico">{% icone "list" %}</span>
+      <p><strong>Sua lista está vazia.</strong><br>Navegue pelas soluções e toque em <b>+</b> para adicionar itens.</p>
+      <a href="{% url 'core:solucoes' %}" class="btn btn--ghost btn--sm">Ver soluções</a>
+    </div>
+    <footer class="lista__ft">
+      <button type="button" class="btn btn--link" data-lista-limpar>Limpar</button>
+      <a href="{% url 'core:cotacao' %}" class="btn">Continuar para a cotação {% icone "arrow" %}</a>
+    </footer>
+  </div>
+</aside>
+<div class="added" role="status" aria-live="polite" data-added hidden></div>
+
+{% if CFG.whatsapp %}
+<a class="wpp" href="https://wa.me/{{ CFG.whatsapp }}?text={{ 'Olá! Vim pelo site da Opexor.'|urlencode }}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">{% icone "whatsapp" %}<span>WhatsApp</span></a>
+{% endif %}
+
+{% for a in AVISOS_MODAL %}
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-t-{{ a.pk }}" data-modal="{{ a.chave_cliente }}" data-freq="{{ a.frequencia }}" hidden>
+  <div class="modal__bg" data-fechar></div>
+  <div class="modal__box modal__box--{{ a.tipo }}{% if a.imagem %} modal__box--img{% endif %}">
+    <button class="modal__x" type="button" data-fechar aria-label="Fechar">{% icone "close" %}</button>
+    {% if a.imagem %}<div class="modal__img"><img src="{{ a.imagem.url }}" alt=""></div>{% else %}<div class="modal__rings" aria-hidden="true"><img src="{% static 'img/simbolo.svg' %}" alt="" width="72" height="72"></div>{% endif %}
+    <div class="modal__body">
+      <span class="tag tag--{{ a.tipo }}">{{ a.tipo_nome }}</span>
+      <h2 id="modal-t-{{ a.pk }}">{{ a.titulo }}</h2>
+      {% if a.texto %}<div class="modal__txt">{{ a.texto|paragrafos }}</div>{% endif %}
+      {% if a.vaga %}
+      <ul class="meta">
+        <li>{% icone "pin" %} {{ a.vaga.local_exibicao }}</li>
+        <li>{% icone "users" %} {{ a.vaga.quantidade }} vaga{{ a.vaga.quantidade|pluralize }}</li>
+        {% if a.vaga.prazo %}<li>{% icone "calendar" %} até {{ a.vaga.prazo|date:"d/m/Y" }}</li>{% endif %}
+      </ul>
+      {% endif %}
+      <div class="modal__actions">
+        {% if a.link %}<a href="{{ a.link }}" class="btn">{{ a.botao_texto|default:"Saiba mais" }} {% icone "arrow" %}</a>{% endif %}
+        {% if a.anexo %}<a href="{{ a.anexo.url }}" class="btn btn--ghost" target="_blank" rel="noopener">{% icone "download" %} Baixar anexo</a>{% endif %}
+        <button type="button" class="btn btn--link" data-fechar>Agora não</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<script src="{% static 'js/site.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

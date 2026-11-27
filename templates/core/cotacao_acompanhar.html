@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block title %}Acompanhar cotação | {{ CFG.nome }}{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+
+{% block content %}
+{% url 'core:cotacao' as url_cot %}
+{% breadcrumbs "Cotação online" url_cot "Acompanhar" "" as trilha %}
+{% include "partials/page_hero.html" with s=None titulo="Acompanhe sua cotação" subtitulo="Digite o protocolo que você recebeu ao enviar a cotação. Informe também o e-mail para ver a lista de itens." %}
+
+<section class="sec">
+  <div class="container narrow">
+    <form method="get" class="card track-form" data-reveal>
+      <div class="form__grid">
+        {% include "partials/form_field.html" with field=consulta.protocolo label="Protocolo" %}
+        {% include "partials/form_field.html" with field=consulta.email label="E-mail (opcional)" %}
+      </div>
+      <button type="submit" class="btn">{% icone "search" %} Consultar</button>
+    </form>
+
+    {% if resultado == "nao-encontrado" %}
+    <div class="alert" role="alert">{% icone "alert" %}<div><strong>Protocolo não encontrado.</strong> Confira se digitou corretamente (ex.: OPX-2611-A1B2C3).</div></div>
+    {% elif resultado %}
+    <div class="card status" data-reveal>
+      <div class="status__hd">
+        <div><small>Protocolo</small><strong>{{ resultado.protocolo }}</strong></div>
+        <span class="badge {% if resultado.status == 'cancelada' %}badge--off{% else %}badge--ok{% endif %}">{{ resultado.get_status_display }}</span>
+      </div>
+      {% if resultado.passo >= 0 %}
+      <ol class="status__line" style="--p:{{ resultado.passo }}">
+        {% for e in etapas %}<li class="{% if forloop.counter0 <= resultado.passo %}on{% endif %}{% if forloop.counter0 == resultado.passo %} atual{% endif %}"><span>{% icone "check" %}</span><small>{% for k, v in status_nomes.items %}{% if k == e %}{{ v }}{% endif %}{% endfor %}</small></li>{% endfor %}
+      </ol>
+      {% endif %}
+      <dl class="status__dl">
+        <div><dt>Enviada em</dt><dd>{{ resultado.criado_em|date:"d/m/Y H:i" }}</dd></div>
+        <div><dt>Última atualização</dt><dd>{{ resultado.atualizado_em|date:"d/m/Y H:i" }}</dd></div>
+      </dl>
+      {% if resultado.resposta %}<div class="status__msg"><small>Mensagem da Opexor</small>{{ resultado.resposta|paragrafos }}</div>{% endif %}
+      {% if resultado.mostrar_itens %}
+      <h3 class="card__sub">Itens</h3>
+      <ul class="status__itens">{% for i in resultado.itens.all %}<li><span>{{ i.descricao }}</span><b>{{ i.quantidade|floatformat:"-2" }} {{ i.unidade }}</b></li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

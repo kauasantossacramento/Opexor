@@ -1,0 +1,16 @@
+{% load site_tags %}
+<article class="scard{% if s.imagem %} scard--img{% endif %}" data-reveal data-busca="{{ s.titulo }} {{ s.resumo }} {{ s.itens }}">
+  {% if s.imagem %}<div class="scard__cover"><img src="{{ s.imagem.url }}" alt="" loading="lazy"></div>{% endif %}
+  <div class="scard__top">
+    <span class="scard__ico">{% icone s.icone %}</span>
+    <span class="scard__port" aria-hidden="true">{% icone "arrow-up-right" %}</span>
+  </div>
+  <h3 class="scard__t"><a href="{{ s.get_absolute_url }}" class="stretched">{{ s.titulo }}</a></h3>
+  <p>{{ s.resumo }}</p>
+  {% if s.lista_itens %}
+  <ul class="scard__chips">
+    {% for i in s.lista_itens|slice:":4" %}<li>{{ i }}</li>{% endfor %}
+    {% if s.lista_itens|length > 4 %}<li class="scard__more">+{{ s.lista_itens|length|add:"-4" }}</li>{% endif %}
+  </ul>
+  {% endif %}
+</article>

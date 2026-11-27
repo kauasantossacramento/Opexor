@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block title %}Cotação enviada — {{ c.protocolo }} | {{ CFG.nome }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block header_class %}hdr--solid{% endblock %}
+
+{% block content %}
+<section class="sec sec--ok" data-cotacao-ok>
+  <div class="sec__tex" aria-hidden="true"></div>
+  <div class="container ok">
+    <div class="ok__sym">{% include "partials/rings.html" with classe="ok__rings" %}<span class="ok__check">{% icone "check" %}</span></div>
+    <span class="eyebrow">Cotação recebida</span>
+    <h1 class="sec__t">Recebemos sua cotação!</h1>
+    <p class="ok__lead">Guarde seu protocolo. Nossa equipe responde {{ CFG.prazo_resposta }} no e-mail <b>{{ c.email }}</b>.</p>
+    <div class="protocolo">
+      <small>Protocolo</small>
+      <strong>{{ c.protocolo }}</strong>
+      <button type="button" class="btn btn--sm btn--ghost" data-copiar="{{ c.protocolo }}">{% icone "copy" %} Copiar</button>
+    </div>
+    {% if c.itens.all %}
+    <div class="card ok__itens">
+      <h2 class="card__t">{{ c.itens.all|length }} ite{{ c.itens.all|length|pluralize:"m,ns" }} na cotação</h2>
+      <ul>{% for i in c.itens.all %}<li><span>{{ i.descricao }}</span><b>{{ i.quantidade|floatformat:"-2" }} {{ i.unidade }}</b></li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    <div class="ok__actions">
+      <a href="{% url 'core:cotacao_acompanhar' %}?protocolo={{ c.protocolo|urlencode }}" class="btn">Acompanhar cotação {% icone "arrow" %}</a>
+      <a href="{% url 'core:solucoes' %}" class="btn btn--ghost">Voltar às soluções</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

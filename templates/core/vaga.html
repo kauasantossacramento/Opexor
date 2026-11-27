@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block title %}{{ v.titulo }} — vaga em {{ v.local_exibicao }} | {{ CFG.nome }}{% endblock %}
+{% block description %}{{ v.resumo }}{% endblock %}
+{% block head %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"JobPosting","title":"{{ v.titulo|escapejs }}","description":"{{ v.resumo|escapejs }} {{ v.descricao|linebreaksbr|escapejs }}","datePosted":"{{ v.criado_em|date:'Y-m-d' }}",{% if v.prazo %}"validThrough":"{{ v.prazo|date:'Y-m-d' }}T23:59",{% endif %}"employmentType":"{% if v.regime == 'clt' %}FULL_TIME{% elif v.regime == 'estagio' %}INTERN{% elif v.regime == 'temporario' %}TEMPORARY{% else %}CONTRACTOR{% endif %}","hiringOrganization":{"@type":"Organization","name":"{{ CFG.nome|escapejs }}","sameAs":"{{ BASE_URL }}/"},"jobLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"{{ CFG.cidade|escapejs }}","addressRegion":"{{ CFG.uf }}","streetAddress":"{{ CFG.logradouro|escapejs }}","postalCode":"{{ CFG.cep }}","addressCountry":"BR"}}}</script>
+{% endblock %}
+
+{% block content %}
+{% url 'core:carreiras' as url_car %}
+{% breadcrumbs "Carreiras" url_car v.titulo "" as trilha %}
+{% include "partials/page_hero.html" with s=None titulo=v.titulo subtitulo=v.resumo %}
+
+<section class="sec">
+  <div class="container sol">
+    <div class="sol__main prose" data-reveal>
+      <ul class="meta meta--lg">
+        <li>{% icone "pin" %} {{ v.local_exibicao }} · {{ v.get_modalidade_display }}</li>
+        <li>{% icone "briefcase" %} {{ v.get_regime_display }}</li>
+        <li>{% icone "users" %} {{ v.quantidade }} vaga{{ v.quantidade|pluralize }}</li>
+        {% if v.prazo %}<li>{% icone "calendar" %} Inscrições até {{ v.prazo|date:"d/m/Y" }}</li>{% endif %}
+      </ul>
+      {% if v.salario %}<p><strong>Remuneração e benefícios:</strong> {{ v.salario }}</p>{% endif %}
+      {% if v.lista_atividades %}<h2>Atividades</h2><ul class="ticks">{% for i in v.lista_atividades %}<li>{% icone "check" %}{{ i }}</li>{% endfor %}</ul>{% endif %}
+      {% if v.lista_requisitos %}<h2>Requisitos</h2><ul class="ticks">{% for i in v.lista_requisitos %}<li>{% icone "check" %}{{ i }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <aside class="sol__side" id="candidatura">{% include "core/_candidatura_form.html" %}</aside>
+  </div>
+</section>
+{% if outras %}
+<section class="sec sec--off sec--tight"><div class="container"><h2 class="sec__t sec__t--sm">Outras vagas</h2><div class="vgrid">{% for v in outras %}{% include "partials/vaga_card.html" %}{% endfor %}</div></div></section>
+{% endif %}
+{% endblock %}

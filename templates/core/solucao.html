@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block title %}{{ s.titulo }} para empresas e órgãos públicos | {{ CFG.nome }}{% endblock %}
+{% block description %}{{ s.resumo }} Solicite cotação online com a Opexor.{% endblock %}
+{% block og_title %}{{ s.titulo }} — {{ CFG.nome }}{% endblock %}
+{% block head %}
+<script type="application/ld+json">{{ schema|jsonld }}</script>
+{% endblock %}
+
+{% block content %}
+{% url 'core:solucoes' as url_sol %}
+{% breadcrumbs "Soluções" url_sol s.titulo "" as trilha %}
+{% include "partials/page_hero.html" with s=None titulo=s.titulo subtitulo=s.resumo %}
+
+<section class="sec">
+  <div class="container sol">
+    <div class="sol__main">
+      <div class="sol__intro" data-reveal>
+        <span class="sol__ico">{% icone s.icone %}</span>
+        <div class="prose">{{ s.descricao|paragrafos }}</div>
+      </div>
+      {% if s.imagem %}<img src="{{ s.imagem.url }}" alt="{{ s.titulo }}" class="sol__img" loading="lazy" data-reveal>{% endif %}
+
+      {% if s.lista_itens %}
+      <div class="sol__itens" data-reveal>
+        <div class="sol__itens-hd">
+          <h2>{% if s.servico %}O que inclui{% else %}Itens que fornecemos{% endif %}</h2>
+          <p>Toque em <b>+</b> para adicionar à sua lista de cotação.</p>
+        </div>
+        <ul class="addlist">
+          {% for i in s.lista_itens %}
+          <li>
+            <span>{{ i }}</span>
+            <button type="button" class="addbtn" data-add-item="{{ i }}" data-add-sol="{{ s.pk }}" data-add-linha="{{ s.titulo }}" aria-label="Adicionar {{ i }} à lista">{% icone "plus" "ico ico--plus" %}{% icone "check" "ico ico--ok" %}</button>
+          </li>
+          {% endfor %}
+        </ul>
+        <form class="addfree" data-add-livre data-add-sol="{{ s.pk }}" data-add-linha="{{ s.titulo }}">
+          <input type="text" placeholder="Não achou? Descreva o item (marca, modelo, especificação)" aria-label="Descrever outro item" required maxlength="300">
+          <button type="submit" class="btn btn--sm">{% icone "plus" %} Adicionar</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="sol__side">
+      <div class="card card--sticky" data-reveal>
+        <h3 class="card__t">Cotação rápida</h3>
+        <p>Monte sua lista com itens desta e de outras linhas e envie tudo de uma vez.</p>
+        <button type="button" class="btn btn--block" data-lista-abrir>{% icone "list" %} Ver minha lista</button>
+        <a href="{% url 'core:cotacao' %}" class="btn btn--ghost btn--block">Ir para a cotação</a>
+        {% if s.lista_aplicacoes %}
+        <h4 class="card__sub">Aplicações comuns</h4>
+        <ul class="ticks">{% for a in s.lista_aplicacoes %}<li>{% icone "check" %}{{ a }}</li>{% endfor %}</ul>
+        {% endif %}
+        {% if s.cnae %}<p class="card__cnae"><small>Atividade registrada</small>{{ s.cnae }}</p>{% endif %}
+      </div>
+    </aside>
+  </div>
+</section>
+
+{% if outras %}
+<section class="sec sec--off sec--tight">
+  <div class="container">
+    <h2 class="sec__t sec__t--sm">Outras linhas</h2>
+    <div class="chips">{% for o in outras %}<a href="{{ o.get_absolute_url }}" class="chip">{% icone o.icone %}{{ o.titulo }}</a>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+/* Ajustes do painel com as cores da Opexor */
+:root { --opx-navy: #003058; --opx-blue: #587abc; --opx-turq: #25b6d1; }
+.main-sidebar, .brand-link { background: var(--opx-navy) !important; }
+.brand-link .brand-image { background: #fff; border-radius: 50%; padding: 3px; box-shadow: none !important; }
+.navbar-dark { background: #002446 !important; }
+.btn-primary, .bg-info, .badge-info { background-color: var(--opx-blue) !important; border-color: var(--opx-blue) !important; }
+.nav-sidebar .nav-link.active, .bg-primary { background-color: var(--opx-turq) !important; }
+a { color: #2f5aa6; }
+.login-logo img { max-width: 260px; }
