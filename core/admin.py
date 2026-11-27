@@ -259,7 +259,7 @@ class DocumentoAdmin(admin.ModelAdmin):
         cores = {"valido": ("success", "Válido"), "vencendo": ("warning", "Vence em breve"),
                  "vencido": ("danger", "Vencido"), "sem-validade": ("secondary", "—")}
         cor, txt = cores[obj.situacao]
-        return format_html('<span class="badge badge-{}">{}</span>', cor, txt)
+        return format_html('<span class="badge text-bg-{}">{}</span>', cor, txt)
 
 
 @admin.register(models.Noticia)

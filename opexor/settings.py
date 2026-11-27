@@ -141,7 +141,7 @@ JAZZMIN_SETTINGS = {
     "login_logo_dark": "img/logo-branca.svg",
     "site_logo_classes": "",
     "site_icon": "img/favicon-32.png",
-    "welcome_sign": "Painel administrativo do site",
+    "welcome_sign": "Painel administrativo do site · Feito com ♡ por KS Tec",
     "copyright": "Opexor · Feito com ♡ por KS Tec",
     "search_model": ["core.Cotacao", "core.Fornecedor"],
     "topmenu_links": [

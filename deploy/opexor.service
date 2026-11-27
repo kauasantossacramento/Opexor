@@ -1,0 +1,16 @@
+# /etc/systemd/system/opexor.service — Gunicorn do site Opexor
+# sudo systemctl daemon-reload && sudo systemctl enable --now opexor
+[Unit]
+Description=Opexor (Django + Gunicorn)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/srv/opexor
+EnvironmentFile=/srv/opexor/.env
+ExecStart=/srv/opexor/.venv/bin/gunicorn opexor.wsgi:application --bind 127.0.0.1:8001 --workers 3 --timeout 60
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

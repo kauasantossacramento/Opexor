@@ -1,17 +1,14 @@
-<div class="col-12 mb-3">
-  <div class="row">
+<div class="col-12">
+  <div class="opx-resumo">
     {% for titulo, total, link, icone, cor in cartoes %}
-    <div class="col-xl-2 col-md-4 col-6 mb-3">
-      <a href="{{ link }}" class="small-box bg-{{ cor }} d-block" style="border-radius:14px;overflow:hidden">
-        <div class="inner"><h3>{{ total }}</h3><p style="font-size:.85rem">{{ titulo }}</p></div>
-        <div class="icon"><i class="{{ icone }}"></i></div>
-      </a>
-    </div>
+    <a href="{{ link }}" class="opx-card opx-card--{{ forloop.counter }}{% if not total %} is-zero{% endif %}">
+      <i class="{{ icone }}"></i><strong>{{ total }}</strong><span>{{ titulo }}</span>
+    </a>
     {% endfor %}
   </div>
   {% if ultimas %}
-  <div class="card">
-    <div class="card-header"><h5 class="m-0"><i class="fas fa-stream mr-2"></i>Últimas cotações</h5></div>
+  <div class="card mb-3 opx-tabela">
+    <div class="card-header"><h5 class="m-0"><i class="fas fa-stream me-2"></i>Últimas cotações</h5></div>
     <div class="card-body p-0">
       <table class="table table-sm table-hover mb-0">
         <thead><tr><th>Protocolo</th><th>Cliente</th><th>Itens</th><th>Status</th><th>Recebida</th></tr></thead>
@@ -21,7 +18,7 @@
             <td><a href="{% url 'admin:core_cotacao_change' c.pk %}"><code>{{ c.protocolo }}</code></a></td>
             <td>{{ c.organizacao|default:c.nome }} <small class="text-muted">· {{ c.get_tipo_cliente_display }}</small></td>
             <td>{{ c.itens.all|length }}</td>
-            <td><span class="badge badge-info">{{ c.get_status_display }}</span></td>
+            <td><span class="badge text-bg-info">{{ c.get_status_display }}</span></td>
             <td>{{ c.criado_em|timesince }} atrás</td>
           </tr>
         {% endfor %}

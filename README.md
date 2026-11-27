@@ -47,7 +47,8 @@ candidaturas, relatos abertos e certidões vencendo.
 3. `python manage.py popular_site --sem-exemplos` (se o banco for novo) e `createsuperuser`.
 4. Rode `gunicorn opexor.wsgi` atrás do Nginx/Apache com HTTPS. Estáticos via WhiteNoise.
    Com Nginx, sirva `media/` direto e use `DJANGO_SERVE_MEDIA=false`. **Nunca** exponha a pasta `privado/`.
-5. Cadastre o site no Google Search Console e envie `https://seu-dominio/sitemap.xml`.
+5. Exemplos prontos em `deploy/`: serviço systemd (`opexor.service`) e Nginx (`nginx-opexor.conf`).
+6. Cadastre o site no Google Search Console e envie `https://seu-dominio/sitemap.xml`.
 
 ## Estrutura
 

@@ -1,9 +1,30 @@
-/* Ajustes do painel com as cores da Opexor */
-:root { --opx-navy: #003058; --opx-blue: #587abc; --opx-turq: #25b6d1; }
-.main-sidebar, .brand-link { background: var(--opx-navy) !important; }
-.brand-link .brand-image { background: #fff; border-radius: 50%; padding: 3px; box-shadow: none !important; }
-.navbar-dark { background: #002446 !important; }
-.btn-primary, .bg-info, .badge-info { background-color: var(--opx-blue) !important; border-color: var(--opx-blue) !important; }
-.nav-sidebar .nav-link.active, .bg-primary { background-color: var(--opx-turq) !important; }
-a { color: #2f5aa6; }
-.login-logo img { max-width: 260px; }
+/* Painel com as cores da Opexor (Jazzmin 3 / AdminLTE 4) */
+:root { --opx-navy:#003058; --opx-navy-900:#001a33; --opx-blue:#587abc; --opx-turq:#25b6d1; }
+.app-sidebar, #jazzy-sidebar { background:var(--opx-navy) !important; }
+.app-sidebar .sidebar-brand { background:var(--opx-navy-900) !important; border-color:rgba(255,255,255,.08) !important; }
+.app-sidebar .brand-image { background:#fff; border-radius:50%; padding:2px; box-shadow:none !important; opacity:1 !important; }
+.app-sidebar .nav-link.active, .app-sidebar .nav-link.active:hover { background:var(--opx-turq) !important; color:var(--opx-navy-900) !important; }
+.app-sidebar .nav-link:hover { background:rgba(255,255,255,.08) !important; }
+.app-header, nav.app-header.navbar { background:var(--opx-navy-900) !important; }
+.btn-primary { background:var(--opx-blue) !important; border-color:var(--opx-blue) !important; }
+.btn-success { background:#14866d !important; border-color:#14866d !important; }
+a { color:#2f5aa6; }
+.login-logo img { max-width:260px; }
+.login-box-msg, .login-card-body p { color:#4b5b6b; }
+
+/* resumo no topo do painel */
+.opx-resumo { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; margin-bottom:18px; }
+.opx-card { display:flex; flex-direction:column; justify-content:space-between; min-height:118px; padding:16px 18px; border-radius:16px;
+  color:#fff !important; text-decoration:none !important; position:relative; overflow:hidden; transition:transform .2s; }
+.opx-card:hover { transform:translateY(-3px); }
+.opx-card strong { font-size:2.1rem; line-height:1; font-weight:700; }
+.opx-card span { font-size:.86rem; opacity:.95; max-width:80%; }
+.opx-card i { position:absolute; right:14px; top:14px; font-size:1.6rem; opacity:.35; }
+.opx-card--1 { background:linear-gradient(135deg,#003058,#0b4a80); }
+.opx-card--2 { background:linear-gradient(135deg,#587abc,#25b6d1); }
+.opx-card--3 { background:linear-gradient(135deg,#4b5b6b,#808285); }
+.opx-card--4 { background:linear-gradient(135deg,#14866d,#25b6a0); }
+.opx-card--5 { background:linear-gradient(135deg,#a76a00,#e0a030); }
+.opx-card--6 { background:linear-gradient(135deg,#9c2440,#c2334d); }
+.opx-card.is-zero { filter:saturate(.55); opacity:.85; }
+.opx-tabela { border-radius:16px; overflow:hidden; }

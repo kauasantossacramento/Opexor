@@ -15,7 +15,8 @@ canal de ética e telas do painel. Revisei o visual em desktop e celular, nos te
 |---|---|
 | Identidade visual (manual da marca) | ✅ Logos SVG oficiais extraídos do PDF, paleta, textura institucional e anéis do símbolo |
 | Páginas | ✅ Início, Sobre, Soluções (+9 páginas de linha), Setor público, Cotação online, Acompanhar cotação, Seja fornecedor, Carreiras (+vagas), Conteúdos (+artigos), Contato, Canal de ética, Privacidade, 404/500 |
-| Painel administrativo | ✅ Jazzmin com resumo no topo, exportação CSV, crédito KS Tec |
+| Painel administrativo | ✅ Jazzmin nas cores da marca, resumo no topo (cotações, fornecedores, mensagens, certidões), exportação CSV, crédito KS Tec no login e no rodapé |
+| Publicação | ✅ Exemplos de systemd + Nginx em `deploy/`; capturas do site e do painel em `prints/` (no zip) |
 | Imagens | ✅ 18 fotos livres do Unsplash (sem atribuição obrigatória), todas substituíveis pelo painel |
 | SEO | ✅ Title/description por página, canonical, Open Graph + imagem 1200×630, JSON-LD (Organization, LocalBusiness, BreadcrumbList, Service, Article, JobPosting), sitemap.xml, robots.txt, campo para Google Analytics e Search Console |
 | Segurança e LGPD | ✅ Anexos privados (só a equipe logada baixa), honeypot anti-spam, aceite LGPD, cookies seguros em produção |
@@ -55,6 +56,7 @@ canal de ética e telas do painel. Revisei o visual em desktop e celular, nos te
 | grupoopexor.com.br | Disponível |
 | opexoratacado.com.br | Disponível |
 | opexorsolucoes.com.br | Disponível |
+| opexor.app.br | Disponível |
 
 **Recomendação:** se `opexor.com.br` for da empresa (o registro é posterior ao manual da marca e o titular parece
 ser um prestador de TI), use-o. Se não for, a melhor alternativa disponível é **opexor.net.br** (mantém o nome
